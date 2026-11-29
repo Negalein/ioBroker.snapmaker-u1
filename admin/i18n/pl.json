@@ -20,8 +20,8 @@
   "Weekday warning end hour": "Weekday warning end hour",
   "Weekend warning start hour": "Weekend warning start hour",
   "Weekend warning end hour": "Weekend warning end hour",
-  "Restrict empty alarms to warning window": "Restrict empty alarms to warning window",
+  "Restrict empty alarms to warning window": "Ogranicz alarmy pustej szpuli do okna ostrzeżeń",
   "Enable Spoolman Telegram notifications": "Enable Spoolman Telegram notifications",
   "Telegram instance": "Telegram instance",
-  "Telegram recipient (empty means configured recipients)": "Telegram recipient (empty means configured recipients)"
+  "Telegram recipient (empty means configured recipients)": "Odbiorca Telegram (puste: skonfigurowani odbiorcy)"
 }
