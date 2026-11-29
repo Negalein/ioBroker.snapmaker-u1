@@ -158,6 +158,10 @@ This keeps the GitHub **Latest** release and npm's `latest` tag aligned. Existin
 
 Snapmaker and U1 are trademarks of their respective owners. This is an independent community project and is not affiliated with or endorsed by Snapmaker.
 
+## Native Spoolman integration
+
+See [Spoolman setup, states and safe VIS migration](docs/spoolman.md). The legacy script remains active until successful hardware acceptance; native Telegram notifications are off by default. VIS widgets must use native adapter states directly.
+
 ## Changelog
 
 ### 0.0.14 (2026-11-24)
@@ -191,10 +195,6 @@ Snapmaker and U1 are trademarks of their respective owners. This is an independe
 - (Negalein) Add the separate German README for GitHub and npm.
 
 Older entries are available in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
-
-### Native Spoolman integration
-
-See [Spoolman setup, states and safe VIS migration](docs/spoolman.md). The legacy script remains active until successful hardware acceptance; native Telegram notifications are off by default. VIS widgets must use native adapter states directly.
 
 ## License
 

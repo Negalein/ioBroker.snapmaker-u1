@@ -5,7 +5,16 @@
 		"news": {
 			"0.0.14": {
 				"en": "Add native four-lane Spoolman monitoring and configurable Telegram warnings, fix camera labels and connection health, and use native adapter states for VIS.",
-				"de": "Native Spoolman-Integration für vier Slots und konfigurierbare Telegram-Warnungen; Kameranamen und Verbindungsstatus korrigiert. VIS verwendet die Adapter-Datenpunkte direkt."
+				"de": "Native Spoolman-Integration für vier Slots und konfigurierbare Telegram-Warnungen; Kameranamen und Verbindungsstatus korrigiert. VIS verwendet die Adapter-Datenpunkte direkt.",
+				"ru": "Добавлен встроенный мониторинг четырёх слотов Spoolman и настраиваемые предупреждения Telegram; исправлены названия камер и состояние соединения. VIS использует состояния адаптера.",
+				"pt": "Adiciona monitorização nativa de quatro posições Spoolman e alertas Telegram configuráveis; corrige nomes das câmaras e estado da ligação. O VIS usa os estados do adaptador.",
+				"nl": "Voegt native Spoolman-monitoring voor vier slots en instelbare Telegram-waarschuwingen toe, corrigeert cameranamen en verbindingsstatus en gebruikt adapterstatussen voor VIS.",
+				"fr": "Ajoute la surveillance native de quatre emplacements Spoolman et des alertes Telegram configurables, corrige les noms des caméras et l’état de connexion et utilise les états de l’adaptateur pour VIS.",
+				"it": "Aggiunge il monitoraggio nativo di quattro slot Spoolman e avvisi Telegram configurabili, corregge i nomi delle telecamere e lo stato della connessione e usa gli stati dell’adattatore per VIS.",
+				"es": "Añade supervisión nativa de cuatro ranuras Spoolman y avisos configurables de Telegram, corrige los nombres de las cámaras y el estado de conexión y usa los estados del adaptador para VIS.",
+				"pl": "Dodaje natywne monitorowanie czterech slotów Spoolman i konfigurowalne powiadomienia Telegram, poprawia nazwy kamer i stan połączenia oraz używa stanów adaptera w VIS.",
+				"uk": "Додано вбудований моніторинг чотирьох слотів Spoolman і налаштовувані попередження Telegram, виправлено назви камер і стан з’єднання; VIS використовує стани адаптера.",
+				"zh-cn": "新增四个料槽的原生 Spoolman 监控和可配置的 Telegram 警告，修复摄像头名称和连接状态，并在 VIS 中使用适配器状态。"
 			},
 			"0.0.13": {
 				"en": "Align state roles with the ioBroker role model and add an optional help message for AI agents and script authors.",
