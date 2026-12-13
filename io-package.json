@@ -207,6 +207,19 @@
 			"native": {}
 		},
 		{
+			"_id": "printer.info.unreachable",
+			"type": "state",
+			"common": {
+				"role": "indicator.maintenance.unreach",
+				"name": "Printer unreachable",
+				"type": "boolean",
+				"read": true,
+				"write": false,
+				"def": true
+			},
+			"native": {}
+		},
+		{
 			"_id": "printer.info.hostname",
 			"type": "state",
 			"common": {

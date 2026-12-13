@@ -684,7 +684,7 @@ class SnapmakerU1 extends utils.Adapter {
 				this.log.error(`Spoolman configuration: ${String(error)}`);
 			}
 		}
-		await this.setStateAsync("info.connection", false, true);
+		await this.setPrinterConnection(false, true);
 		for (const channel of [
 			"afc",
 			"afc.lane0",
@@ -1367,7 +1367,7 @@ class SnapmakerU1 extends utils.Adapter {
 			if (this.stopping) {
 				return;
 			}
-			await this.setStateChangedAsync("info.connection", true, true);
+			await this.setPrinterConnection(true);
 			await this.setStateChangedAsync("printer.info.hostname", printerInfo.hostname ?? "", true);
 			await this.setStateChangedAsync("printer.info.firmware", printerInfo.softwareVersion ?? "", true);
 			await this.setStateChangedAsync(
@@ -1394,7 +1394,7 @@ class SnapmakerU1 extends utils.Adapter {
 			if (this.stopping) {
 				return;
 			}
-			await this.setStateChangedAsync("info.connection", false, true);
+			await this.setPrinterConnection(false);
 			const message = `Could not reach Moonraker: ${error instanceof Error ? error.message : String(error)}`;
 			await this.spoolmanService?.disconnect(message);
 			await this.setStateChangedAsync("printer.info.ready", false, true);
@@ -1407,6 +1407,22 @@ class SnapmakerU1 extends utils.Adapter {
 			this.connectionFailed = true;
 		} finally {
 			this.schedulePoll();
+		}
+	}
+
+	/**
+	 * Publishes the result of the Moonraker health check independently of Klipper readiness.
+	 *
+	 * @param connected Whether the health check succeeded.
+	 * @param force Write both states even when unchanged, at startup or shutdown.
+	 */
+	private async setPrinterConnection(connected: boolean, force = false): Promise<void> {
+		if (force) {
+			await this.setStateAsync("info.connection", connected, true);
+			await this.setStateAsync("printer.info.unreachable", !connected, true);
+		} else {
+			await this.setStateChangedAsync("info.connection", connected, true);
+			await this.setStateChangedAsync("printer.info.unreachable", !connected, true);
 		}
 	}
 
@@ -1439,7 +1455,7 @@ class SnapmakerU1 extends utils.Adapter {
 				this.clearTimeout(this.pollTimer);
 				this.pollTimer = undefined;
 			}
-			await Promise.all([spoolmanStopped, this.setStateAsync("info.connection", false, true)]);
+			await Promise.all([spoolmanStopped, this.setPrinterConnection(false, true)]);
 		} catch (error) {
 			this.log.error(`Error during unloading: ${(error as Error).message}`);
 		} finally {
