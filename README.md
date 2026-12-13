@@ -164,7 +164,7 @@ See [Spoolman setup, states and safe VIS migration](docs/spoolman.md). The legac
 
 ## Changelog
 
-### WORK IN PROGRESS
+### 0.0.15 (2026-12-13)
 
 - (Negalein) Add the read-only `printer.info.unreachable` state as the inverse of `info.connection`. Klipper readiness and Spoolman connection status remain separate.
 

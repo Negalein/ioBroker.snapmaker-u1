@@ -1,8 +1,21 @@
 {
 	"common": {
 		"name": "snapmaker-u1",
-		"version": "0.0.14",
+		"version": "0.0.15",
 		"news": {
+			"0.0.15": {
+				"en": "Add a read-only printer unreachable indicator for ioBroker type detection without changing existing states.",
+				"de": "Ergänzt einen schreibgeschützten Datenpunkt zur Nichterreichbarkeit des Druckers für die ioBroker-Geräteerkennung. Bestehende Datenpunkte bleiben unverändert.",
+				"ru": "Добавлен индикатор недоступности принтера только для чтения для распознавания устройств ioBroker. Существующие состояния не изменены.",
+				"pt": "Adiciona um indicador de impressora inacessível, apenas para leitura, para a deteção de dispositivos do ioBroker. Os estados existentes não mudam.",
+				"nl": "Voegt een alleen-lezen-indicator toe voor een onbereikbare printer in de ioBroker-apparaatdetectie. Bestaande statussen blijven ongewijzigd.",
+				"fr": "Ajoute un indicateur en lecture seule signalant une imprimante inaccessible pour la détection des appareils ioBroker. Les états existants restent inchangés.",
+				"it": "Aggiunge un indicatore di stampante non raggiungibile in sola lettura per il rilevamento dei dispositivi ioBroker. Gli stati esistenti non cambiano.",
+				"es": "Añade un indicador de impresora inaccesible de solo lectura para la detección de dispositivos de ioBroker. Los estados existentes no cambian.",
+				"pl": "Dodaje tylko do odczytu wskaźnik niedostępności drukarki na potrzeby wykrywania urządzeń w ioBroker. Istniejące stany pozostają bez zmian.",
+				"uk": "Додано індикатор недоступності принтера лише для читання для розпізнавання пристроїв ioBroker. Наявні стани не змінено.",
+				"zh-cn": "新增用于 ioBroker 设备识别的只读打印机不可达指示状态，现有状态保持不变。"
+			},
 			"0.0.14": {
 				"en": "Add native four-lane Spoolman monitoring and configurable Telegram warnings, fix camera labels and connection health, and use native adapter states for VIS.",
 				"de": "Native Spoolman-Integration für vier Slots und konfigurierbare Telegram-Warnungen; Kameranamen und Verbindungsstatus korrigiert. VIS verwendet die Adapter-Datenpunkte direkt.",
@@ -80,19 +93,6 @@
 				"pl": "Publikuje pełny skompilowany pakiet adaptera dla aktualizacji ETA i telemetrii diagnostycznej.",
 				"uk": "Публікує повний скомпільований пакет адаптера для оновлення ETA та діагностичної телеметрії.",
 				"zh-cn": "发布包含预计完成时间和诊断遥测更新的完整编译适配器包。"
-			},
-			"0.0.6": {
-				"en": "Add print ETA, layer, diagnostics, and dynamically discovered read-only fan and sensor telemetry.",
-				"de": "Ergänzt Druckprognose, Schichten, Diagnosewerte sowie dynamisch erkannte schreibgeschützte Lüfter- und Sensor-Telemetrie.",
-				"ru": "Добавлены ETA печати, слои, диагностика и автоматически обнаруживаемая телеметрия вентиляторов и датчиков только для чтения.",
-				"pt": "Adiciona ETA de impressão, camadas, diagnósticos e telemetria somente leitura de ventoinhas e sensores detectados dinamicamente.",
-				"nl": "Voegt print-ETA, lagen, diagnostiek en dynamisch ontdekte alleen-lezen ventilator- en sensortelemetrie toe.",
-				"fr": "Ajoute l'estimation de fin d'impression, les couches, les diagnostics et la télémétrie en lecture seule des ventilateurs et capteurs détectés dynamiquement.",
-				"it": "Aggiunge ETA di stampa, livelli, diagnostica e telemetria in sola lettura di ventole e sensori rilevati dinamicamente.",
-				"es": "Añade ETA de impresión, capas, diagnósticos y telemetría de solo lectura de ventiladores y sensores detectados dinámicamente.",
-				"pl": "Dodano ETA wydruku, warstwy, diagnostykę i dynamicznie wykrywaną telemetrię wentylatorów oraz czujników tylko do odczytu.",
-				"uk": "Додано ETA друку, шари, діагностику та динамічно виявлену телеметрію вентиляторів і датчиків лише для читання.",
-				"zh-cn": "新增打印预计完成时间、层信息、诊断数据，以及动态发现的只读风扇和传感器遥测。"
 			}
 		},
 		"titleLang": {
