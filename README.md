@@ -15,6 +15,8 @@ An ioBroker adapter for monitoring a [Snapmaker U1](https://www.snapmaker.com/) 
 
 The widget test build exposes fixed 1, 10 and 100 mm commands per axis and direction. Commands require explicit PAXX12, idle state, a homed axis and a target within fresh Moonraker bounds. The legacy shared jog-step limit remains 25 mm and is not changed by the widget. No printer firmware changes are required.
 
+For safety, manual Z jogging and homing that includes Z are disabled in this test build. Do not retry Z movement to diagnose a physical collision.
+
 ## Current functionality
 
 ### Cameras and print preview

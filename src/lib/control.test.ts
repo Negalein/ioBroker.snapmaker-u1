@@ -91,6 +91,20 @@ describe("printer control", () => {
 		}
 	});
 
+	it("blocks Z jogging (legacy and all widget distances) and any home action that includes Z", () => {
+		const legacy = { type: "jog", axis: "z", direction: 1 } as const;
+		const settings = { step: 1, speed: 10 };
+		expect(checkControlSafety(legacy, safeStatus, "paxx12", settings).ok).to.be.false;
+		for (const { action } of widgetJogActions.filter(({ action }) => action.axis === "z")) {
+			expect(checkControlSafety(action, safeStatus, "paxx12").ok).to.be.false;
+		}
+		expect(checkControlSafety({ type: "home", axis: "z" }, safeStatus, "paxx12").ok).to.be.false;
+		expect(checkControlSafety({ type: "home" }, safeStatus, "paxx12").ok).to.be.false;
+		expect(checkControlSafety({ type: "home", axis: "x" }, safeStatus, "paxx12").ok).to.be.true;
+		expect(checkControlSafety({ type: "jog", axis: "y", direction: -1 }, safeStatus, "paxx12", settings).ok).to.be
+			.true;
+	});
+
 	it("requires homing and keeps jog targets within Moonraker-reported axis limits", () => {
 		const jog = { step: 10, speed: 20 };
 		expect(checkControlSafety({ type: "jog", axis: "x", direction: 1 }, safeStatus, "paxx12", jog).ok).to.be.true;

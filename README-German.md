@@ -15,6 +15,8 @@ Deutscher ioBroker-Adapter zur lokalen Überwachung eines [Snapmaker U1](https:/
 
 Der Teststand stellt je Achse und Richtung feste Befehle für 1, 10 und 100 mm bereit. Voraussetzung sind ausdrücklich gewähltes PAXX12, kein laufender oder pausierter Druck, eine referenzierte Achse und ein Ziel innerhalb der aktuell von Moonraker gemeldeten Grenzen. Das bisherige Limit von 25 mm am gemeinsamen Jog-Datenpunkt bleibt unverändert. An der Drucker-Firmware wird nichts geändert.
 
+Sicherheitssperre: Dieser Teststand blockiert manuelle Z-Fahrten und Referenzfahrten, die Z einschließen. Einen physischen Anschlag nicht durch erneutes Verfahren testen.
+
 ## Funktionen
 
 - Lokale Moonraker-Verbindung über konfigurierbaren Host und Port (Standard: `7125`).

@@ -106,6 +106,15 @@ export function checkControlSafety(
 		};
 	}
 
+	// The reported coordinate range did not prevent a physical Z collision.
+	// Keep all Z movement from these manual controls disabled until verified.
+	if (
+		(action.type === "jog" && action.axis === "z") ||
+		(action.type === "home" && (action.axis === undefined || action.axis === "z"))
+	) {
+		return { ok: false, reason: "Manual Z jogging and homing that includes Z are temporarily disabled." };
+	}
+
 	const printState = getString(status, "print_stats", "state");
 	if (action.type === "job") {
 		return checkJobSafety(action.command, printState, getBoolean(status, "pause_resume", "is_paused"));
