@@ -13,7 +13,11 @@ export interface PrintHistoryJob {
 }
 
 function safeRelativePath(value: string): boolean {
-	return !value.includes("\\") && !value.includes("\0") && !value.split("/").some(part => !part || part === "." || part === "..");
+	return (
+		!value.includes("\\") &&
+		!value.includes("\0") &&
+		!value.split("/").some(part => !part || part === "." || part === "..")
+	);
 }
 
 function historyThumbnails(raw: unknown): GcodeFileMetadata["thumbnails"] {
@@ -23,9 +27,15 @@ function historyThumbnails(raw: unknown): GcodeFileMetadata["thumbnails"] {
 	}
 	return metadata.thumbnails.flatMap(rawThumbnail => {
 		const t = rawThumbnail as Record<string, unknown> | null;
-		return t && typeof t.width === "number" && Number.isFinite(t.width) && t.width > 0 &&
-			typeof t.height === "number" && Number.isFinite(t.height) && t.height > 0 &&
-			typeof t.relative_path === "string" && safeRelativePath(t.relative_path)
+		return t &&
+			typeof t.width === "number" &&
+			Number.isFinite(t.width) &&
+			t.width > 0 &&
+			typeof t.height === "number" &&
+			Number.isFinite(t.height) &&
+			t.height > 0 &&
+			typeof t.relative_path === "string" &&
+			safeRelativePath(t.relative_path)
 			? [{ width: t.width, height: t.height, relativePath: t.relative_path }]
 			: [];
 	});
@@ -39,7 +49,12 @@ export async function readPrintHistory(
 	previewEnabled: boolean,
 ): Promise<PrintHistoryJob[]> {
 	// Allow one extra entry in case Moonraker also returns the ongoing job.
-	const result = await mediaRequest(host, port, `/server/history/list?limit=${maxHistoryJobs + 1}&order=desc`, timeoutMs);
+	const result = await mediaRequest(
+		host,
+		port,
+		`/server/history/list?limit=${maxHistoryJobs + 1}&order=desc`,
+		timeoutMs,
+	);
 	if (!Array.isArray(result.jobs)) {
 		throw new Error("Invalid Moonraker history response");
 	}
@@ -47,10 +62,17 @@ export async function readPrintHistory(
 	const seen = new Set<string>();
 	for (const job of result.jobs) {
 		const data = job as Record<string, unknown> | null;
-		if (!data || typeof data.job_id !== "string" || !data.job_id.trim() ||
-			typeof data.filename !== "string" || !data.filename.trim() ||
-			typeof data.status !== "string" || !data.status.trim() ||
-			data.status.trim().toLowerCase() === "in_progress" || seen.has(data.job_id)) {
+		if (
+			!data ||
+			typeof data.job_id !== "string" ||
+			!data.job_id.trim() ||
+			typeof data.filename !== "string" ||
+			!data.filename.trim() ||
+			typeof data.status !== "string" ||
+			!data.status.trim() ||
+			data.status.trim().toLowerCase() === "in_progress" ||
+			seen.has(data.job_id)
+		) {
 			continue;
 		}
 		const duration = data.total_duration;
@@ -58,10 +80,16 @@ export async function readPrintHistory(
 			id: data.job_id,
 			filename: data.filename,
 			status: data.status.trim().toLowerCase(),
-			durationSeconds: typeof duration === "number" && Number.isFinite(duration) && duration >= 0 ? duration : null,
+			durationSeconds:
+				typeof duration === "number" && Number.isFinite(duration) && duration >= 0 ? duration : null,
 		};
 		if (previewEnabled && data.exists === true && safeRelativePath(data.filename)) {
-			const thumbnail = previewUrlFromMetadata({ thumbnails: historyThumbnails(data.metadata) }, host, port, data.filename);
+			const thumbnail = previewUrlFromMetadata(
+				{ thumbnails: historyThumbnails(data.metadata) },
+				host,
+				port,
+				data.filename,
+			);
 			if (thumbnail) {
 				entry.previewUrl = thumbnail;
 			}

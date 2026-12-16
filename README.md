@@ -71,6 +71,10 @@ Capability and error diagnostics are published below `printer.control.toolhead`:
 
 The supported AFC Lite macros are verified against [the PAXX12 AFC Lite configuration](https://github.com/paxx12-snapmaker-u1/SnapmakerU1-Extended-Firmware/blob/main/overlays/firmware-extended/31-feature-afc-lite/root/usr/local/share/firmware-config/tweaks/klipper/afc.cfg). Capability discovery uses Moonraker's documented [printer-object list and query endpoints](https://moonraker.readthedocs.io/en/latest/external_api/printer/). Target temperatures and active-extruder behavior use Klipper's documented [`SET_HEATER_TEMPERATURE` and multi-extruder commands](https://www.klipper3d.org/G-Codes.html). This adapter release has unit tests, not a physical validation of the v0.0.4 action paths: keep attendance and verify macro behaviour on the actual printer before routine use.
 
+## Print history
+
+The read-only `printer.history.jobs` state contains up to ten recent entries from the optional [Moonraker job history](https://moonraker.readthedocs.io/en/latest/external_api/history/). It is refreshed about every 30 seconds; the adapter does not store a separate history. Each entry contains an ID, filename, result and reported duration, plus a thumbnail when print previews are enabled and the original file is still available with usable metadata. An empty history is `[]`; an unavailable history is an empty string.
+
 ## Configuration
 
 | Setting                      | Description                                                                         |

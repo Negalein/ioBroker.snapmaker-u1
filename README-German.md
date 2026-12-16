@@ -46,6 +46,10 @@ Für Toolheads erkennt der Adapter die tatsächlichen Klipper-Objekte und sicher
 
 Die Makros sind anhand [der PAXX12-AFC-Lite-Konfiguration](https://github.com/paxx12-snapmaker-u1/SnapmakerU1-Extended-Firmware/blob/main/overlays/firmware-extended/31-feature-afc-lite/root/usr/local/share/firmware-config/tweaks/klipper/afc.cfg) überprüft. Die Daten werden über Moonrakers [Printer-Object-Endpunkte](https://moonraker.readthedocs.io/en/latest/external_api/printer/) abgefragt; Temperaturbefehle basieren auf Klippers [G-Code-Dokumentation](https://www.klipper3d.org/G-Codes.html).
 
+## Druckhistorie
+
+Der schreibgeschützte Datenpunkt `printer.history.jobs` enthält bis zu zehn Einträge aus dem optionalen [Moonraker-Druckverlauf](https://moonraker.readthedocs.io/en/latest/external_api/history/). Er wird etwa alle 30 Sekunden aktualisiert; der Adapter legt keinen eigenen Verlauf an. Jeder Eintrag enthält ID, Dateiname, Ergebnis und gemeldete Dauer. Bei aktivierter Druckvorschau wird auch ein Vorschaubild ausgegeben, wenn die ursprüngliche Datei noch vorhanden ist und passende Metadaten vorliegen. Eine leere Historie ist `[]`; ist der Verlauf nicht verfügbar, bleibt der Wert leer.
+
 ## Konfiguration
 
 | Einstellung | Bedeutung |

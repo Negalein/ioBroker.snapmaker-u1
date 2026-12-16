@@ -42,6 +42,7 @@ const control_1 = require("./lib/control");
 const config_1 = require("./lib/config");
 const media_1 = require("./lib/media");
 const help_1 = require("./lib/help");
+const history_1 = require("./lib/history");
 const fans_1 = require("./lib/fans");
 const moonraker_1 = require("./lib/moonraker");
 const print_estimate_1 = require("./lib/print-estimate");
@@ -401,6 +402,9 @@ class SnapmakerU1 extends utils.Adapter {
     spoolmanService;
     pollTimer;
     stopping = false;
+    historyInFlight = false;
+    historyNextRefresh = 0;
+    historyGeneration = 0;
     connectionFailed = false;
     commandQueue = Promise.resolve();
     initializedMediaRoles = new Set();
@@ -518,6 +522,7 @@ class SnapmakerU1 extends utils.Adapter {
             "cover.exhaust",
             "job",
             "job.layer",
+            "history",
             "tools",
             "bed",
             "chamber",
@@ -569,6 +574,12 @@ class SnapmakerU1 extends utils.Adapter {
                 native: {},
             });
         }
+        await this.setObjectNotExistsAsync(history_1.printHistoryId, {
+            type: "state",
+            common: { name: "Recent print history", type: "string", role: "json", read: true, write: false, def: "" },
+            native: {},
+        });
+        await this.setStateAsync(history_1.printHistoryId, "", true);
         await this.initializeControlStates();
         await this.removeObsoleteAxisControls();
         if (!this.config.host.trim()) {
@@ -1030,6 +1041,35 @@ class SnapmakerU1 extends utils.Adapter {
         await this.updateControlSafety(status);
         await this.updateToolheadSafety(status);
     }
+    /** Refreshes optional history without blocking telemetry or the core poll. */
+    async updatePrintHistory() {
+        if (this.stopping || this.historyInFlight || Date.now() < this.historyNextRefresh) {
+            return;
+        }
+        this.historyInFlight = true;
+        this.historyNextRefresh = Date.now() + history_1.printHistoryIntervalMs;
+        const generation = this.historyGeneration;
+        try {
+            const jobs = await (0, history_1.readPrintHistory)(this.config.host, this.config.port, this.getRequestTimeoutMs(), this.config.previewEnabled);
+            if (!this.stopping && generation === this.historyGeneration) {
+                await this.setStateChangedAsync(history_1.printHistoryId, JSON.stringify(jobs), true);
+            }
+        }
+        catch (error) {
+            if (!this.stopping && generation === this.historyGeneration) {
+                this.log.debug(`Optional print history unavailable: ${String(error)}`);
+                try {
+                    await this.setStateChangedAsync(history_1.printHistoryId, "", true);
+                }
+                catch (stateError) {
+                    this.log.debug(`Could not clear print history: ${String(stateError)}`);
+                }
+            }
+        }
+        finally {
+            this.historyInFlight = false;
+        }
+    }
     /** Retrieves printer metadata and schedules the next request. */
     async pollPrinter() {
         try {
@@ -1059,6 +1099,7 @@ class SnapmakerU1 extends utils.Adapter {
                 return;
             }
             await this.setPrinterConnection(true);
+            void this.updatePrintHistory();
             await this.setStateChangedAsync("printer.info.hostname", printerInfo.hostname ?? "", true);
             await this.setStateChangedAsync("printer.info.firmware", printerInfo.softwareVersion ?? "", true);
             await this.setStateChangedAsync("printer.info.status", printerInfo.stateMessage ?? printerInfo.state ?? "unknown", true);
@@ -1083,7 +1124,10 @@ class SnapmakerU1 extends utils.Adapter {
             if (this.stopping) {
                 return;
             }
+            this.historyGeneration++;
+            this.historyNextRefresh = 0;
             await this.setPrinterConnection(false);
+            await this.setStateChangedAsync(history_1.printHistoryId, "", true);
             const message = `Could not reach Moonraker: ${error instanceof Error ? error.message : String(error)}`;
             await this.spoolmanService?.disconnect(message);
             await this.setStateChangedAsync("printer.info.ready", false, true);
@@ -1143,7 +1187,11 @@ class SnapmakerU1 extends utils.Adapter {
                 this.clearTimeout(this.pollTimer);
                 this.pollTimer = undefined;
             }
-            await Promise.all([spoolmanStopped, this.setPrinterConnection(false, true)]);
+            await Promise.all([
+                spoolmanStopped,
+                this.setPrinterConnection(false, true),
+                this.setStateChangedAsync(history_1.printHistoryId, "", true),
+            ]);
         }
         catch (error) {
             this.log.error(`Error during unloading: ${error.message}`);
