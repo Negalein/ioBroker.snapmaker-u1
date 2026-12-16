@@ -24,6 +24,7 @@ import {
 	type GcodeFileMetadata,
 } from "./lib/media";
 import { getHelpResponse } from "./lib/help";
+import { printHistoryId, printHistoryIntervalMs, readPrintHistory } from "./lib/history";
 import { fanNames, setFanSpeed } from "./lib/fans";
 import { executeGcodeScript, getPrinterConfiguration, getPrinterInfo, getPrinterObjects } from "./lib/moonraker";
 import { calculatePrintEstimate } from "./lib/print-estimate";
@@ -422,6 +423,9 @@ class SnapmakerU1 extends utils.Adapter {
 	private spoolmanService?: SpoolmanService;
 	private pollTimer?: ioBroker.Timeout;
 	private stopping = false;
+	private historyInFlight = false;
+	private historyNextRefresh = 0;
+	private historyGeneration = 0;
 	private connectionFailed = false;
 	private commandQueue: Promise<void> = Promise.resolve();
 	private readonly initializedMediaRoles = new Set<string>();
@@ -549,6 +553,7 @@ class SnapmakerU1 extends utils.Adapter {
 			"cover.exhaust",
 			"job",
 			"job.layer",
+			"history",
 			"tools",
 			"bed",
 			"chamber",
@@ -600,6 +605,12 @@ class SnapmakerU1 extends utils.Adapter {
 				native: {},
 			});
 		}
+		await this.setObjectNotExistsAsync(printHistoryId, {
+			type: "state",
+			common: { name: "Recent print history", type: "string", role: "json", read: true, write: false, def: "" },
+			native: {},
+		});
+		await this.setStateAsync(printHistoryId, "", true);
 		await this.initializeControlStates();
 		await this.removeObsoleteAxisControls();
 
@@ -1164,6 +1175,38 @@ class SnapmakerU1 extends utils.Adapter {
 		await this.updateToolheadSafety(status);
 	}
 
+	/** Refreshes optional history without blocking telemetry or the core poll. */
+	private async updatePrintHistory(): Promise<void> {
+		if (this.stopping || this.historyInFlight || Date.now() < this.historyNextRefresh) {
+			return;
+		}
+		this.historyInFlight = true;
+		this.historyNextRefresh = Date.now() + printHistoryIntervalMs;
+		const generation = this.historyGeneration;
+		try {
+			const jobs = await readPrintHistory(
+				this.config.host,
+				this.config.port,
+				this.getRequestTimeoutMs(),
+				this.config.previewEnabled,
+			);
+			if (!this.stopping && generation === this.historyGeneration) {
+				await this.setStateChangedAsync(printHistoryId, JSON.stringify(jobs), true);
+			}
+		} catch (error) {
+			if (!this.stopping && generation === this.historyGeneration) {
+				this.log.debug(`Optional print history unavailable: ${String(error)}`);
+				try {
+					await this.setStateChangedAsync(printHistoryId, "", true);
+				} catch (stateError) {
+					this.log.debug(`Could not clear print history: ${String(stateError)}`);
+				}
+			}
+		} finally {
+			this.historyInFlight = false;
+		}
+	}
+
 	/** Retrieves printer metadata and schedules the next request. */
 	private async pollPrinter(): Promise<void> {
 		try {
@@ -1199,6 +1242,7 @@ class SnapmakerU1 extends utils.Adapter {
 				return;
 			}
 			await this.setPrinterConnection(true);
+			void this.updatePrintHistory();
 			await this.setStateChangedAsync("printer.info.hostname", printerInfo.hostname ?? "", true);
 			await this.setStateChangedAsync("printer.info.firmware", printerInfo.softwareVersion ?? "", true);
 			await this.setStateChangedAsync(
@@ -1225,7 +1269,10 @@ class SnapmakerU1 extends utils.Adapter {
 			if (this.stopping) {
 				return;
 			}
+			this.historyGeneration++;
+			this.historyNextRefresh = 0;
 			await this.setPrinterConnection(false);
+			await this.setStateChangedAsync(printHistoryId, "", true);
 			const message = `Could not reach Moonraker: ${error instanceof Error ? error.message : String(error)}`;
 			await this.spoolmanService?.disconnect(message);
 			await this.setStateChangedAsync("printer.info.ready", false, true);
@@ -1286,7 +1333,11 @@ class SnapmakerU1 extends utils.Adapter {
 				this.clearTimeout(this.pollTimer);
 				this.pollTimer = undefined;
 			}
-			await Promise.all([spoolmanStopped, this.setPrinterConnection(false, true)]);
+			await Promise.all([
+				spoolmanStopped,
+				this.setPrinterConnection(false, true),
+				this.setStateChangedAsync(printHistoryId, "", true),
+			]);
 		} catch (error) {
 			this.log.error(`Error during unloading: ${(error as Error).message}`);
 		} finally {
