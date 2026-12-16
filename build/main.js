@@ -51,7 +51,36 @@ const jogStepId = "printer.control.jog.step";
 const jogSpeedId = "printer.control.jog.speed";
 const extrusionDistanceId = "printer.control.extrusion.distance";
 const extrusionSpeedId = "printer.control.extrusion.speed";
+const widgetMotionAllowedId = "printer.control.safety.widgetMotionAllowed";
+const widgetMotionResultId = "printer.control.widgetMotionResult";
 const controlStateDefinitions = [
+    ...control_1.widgetJogActions.map(({ id, action }) => ({
+        id,
+        name: `Jog ${action.axis.toUpperCase()} ${action.direction === 1 ? "+" : "-"}${action.fixedStep} mm (widget)`,
+        type: "boolean",
+        role: "button",
+        read: false,
+        write: true,
+        def: false,
+    })),
+    {
+        id: widgetMotionAllowedId,
+        name: "Available widget jog commands",
+        type: "string",
+        role: "json",
+        read: true,
+        write: false,
+        def: "[]",
+    },
+    {
+        id: widgetMotionResultId,
+        name: "Last widget motion result",
+        type: "string",
+        role: "json",
+        read: true,
+        write: false,
+        def: "",
+    },
     {
         id: "printer.motion.position.x",
         name: "X position",
@@ -671,6 +700,7 @@ class SnapmakerU1 extends utils.Adapter {
             "control",
             "control.home",
             "control.jog",
+            "control.jog.widget",
             "control.job",
             "control.safety",
             "control.tools",
@@ -711,6 +741,8 @@ class SnapmakerU1 extends utils.Adapter {
             });
         }
         await this.initializeControlStates();
+        await this.setStateAsync(widgetMotionAllowedId, "[]", true);
+        await this.setStateAsync(widgetMotionResultId, "", true);
         if (!this.config.host.trim()) {
             this.log.warn("Moonraker host is not configured. Set it in the adapter settings to connect the printer.");
             return;
@@ -1027,7 +1059,18 @@ class SnapmakerU1 extends utils.Adapter {
             await this.setStateAsync(id, false, true);
             return;
         }
+        const widgetMotion = id === "printer.control.home.all" || (action.type === "jog" && action.fixedStep !== undefined);
         try {
+            if (widgetMotion) {
+                const info = await (0, moonraker_1.getPrinterInfo)({
+                    host: this.config.host,
+                    port: this.config.port,
+                    timeoutMs: this.getRequestTimeoutMs(),
+                });
+                if (info.state?.toLowerCase() !== "ready") {
+                    throw new Error("Klipper is not ready for motion.");
+                }
+            }
             const status = await (0, status_1.readStatus)(this.config.host, this.config.port, this.getRequestTimeoutMs(), false);
             const jog = await this.getJogSettings();
             const safety = (0, control_1.checkControlSafety)(action, status, this.config.firmware, jog);
@@ -1038,18 +1081,24 @@ class SnapmakerU1 extends utils.Adapter {
             await (0, moonraker_1.executeGcodeScript)({
                 host: this.config.host,
                 port: this.config.port,
-                timeoutMs: this.getRequestTimeoutMs(),
+                timeoutMs: widgetMotion ? Math.max(this.getRequestTimeoutMs(), 90000) : this.getRequestTimeoutMs(),
                 script: (0, control_1.createControlCommand)(action, jog),
             });
             await this.setStateAsync("printer.control.lastCommand", id, true);
             await this.setStateAsync("printer.control.lastError", "", true);
             const updatedStatus = await (0, status_1.readStatus)(this.config.host, this.config.port, this.getRequestTimeoutMs(), false);
             await this.updateStatusStates(updatedStatus);
+            if (widgetMotion) {
+                await this.setStateAsync(widgetMotionResultId, JSON.stringify({ id, ok: true, ts: Date.now() }), true);
+            }
         }
         catch (error) {
             const message = error instanceof Error ? error.message : String(error);
             this.log.warn(`Control command ${id} rejected or failed: ${message}`);
             await this.setControlFailure(message);
+            if (widgetMotion) {
+                await this.setStateAsync(widgetMotionResultId, JSON.stringify({ id, ok: false, ts: Date.now() }), true);
+            }
         }
         finally {
             await this.setStateAsync(id, false, true);
@@ -1059,7 +1108,9 @@ class SnapmakerU1 extends utils.Adapter {
     async updateControlSafety(status, jog) {
         const settings = jog ?? (await this.getJogSettings());
         const homingSafety = (0, control_1.checkControlSafety)({ type: "home" }, status, this.config.firmware);
-        const joggingAllowed = Object.values(control_1.controlActions).some(action => action.type === "jog" && (0, control_1.checkControlSafety)(action, status, this.config.firmware, settings).ok);
+        const joggingAllowed = Object.values(control_1.controlActions).some(action => action.type === "jog" &&
+            action.fixedStep === undefined &&
+            (0, control_1.checkControlSafety)(action, status, this.config.firmware, settings).ok);
         const jobControlAllowed = Object.values(control_1.controlActions).some(action => action.type === "job" && (0, control_1.checkControlSafety)(action, status, this.config.firmware, settings).ok);
         const enabled = (0, control_1.supportsControl)(this.config.firmware);
         const reason = enabled
@@ -1073,6 +1124,9 @@ class SnapmakerU1 extends utils.Adapter {
             this.setStateChangedAsync("printer.control.safety.joggingAllowed", joggingAllowed, true),
             this.setStateChangedAsync("printer.control.safety.jobControlAllowed", jobControlAllowed, true),
             this.setStateChangedAsync("printer.control.safety.reason", reason, true),
+            this.setStateChangedAsync(widgetMotionAllowedId, JSON.stringify(control_1.widgetJogActions
+                .filter(({ action }) => (0, control_1.checkControlSafety)(action, status, this.config.firmware).ok)
+                .map(({ id }) => id)), true),
         ]);
     }
     /** Publishes live macro detection and safety diagnostics for the optional U1 toolhead controls. */

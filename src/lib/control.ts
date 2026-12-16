@@ -7,7 +7,7 @@ export const MAX_JOG_SPEED_MM_PER_SECOND = 100;
 
 export type Axis = "x" | "y" | "z";
 export type HomeAction = { type: "home"; axis?: Axis };
-export type JogAction = { type: "jog"; axis: Axis; direction: 1 | -1 };
+export type JogAction = { type: "jog"; axis: Axis; direction: 1 | -1; fixedStep?: 1 | 10 | 100 };
 export type JobAction = { type: "job"; command: "pause" | "resume" | "cancel" };
 export type ControlAction = HomeAction | JogAction | JobAction;
 
@@ -21,8 +21,30 @@ export interface ControlSafetyResult {
 	reason?: string;
 }
 
+/** Dedicated widget buttons encode an atomic distance without changing the legacy jog setting. */
+export const widgetJogActions = ([1, 10, 100] as const).flatMap(fixedStep =>
+	(["x", "y", "z"] as const).flatMap(axis =>
+		([1, -1] as const).map(direction => ({
+			id: `printer.control.jog.widget.${axis}${direction === 1 ? "Positive" : "Negative"}${fixedStep}`,
+			action: { type: "jog", axis, direction, fixedStep } satisfies JogAction,
+		})),
+	),
+);
+
+function jogParameters(action: JogAction, jog?: JogSettings): JogSettings | undefined {
+	if (action.fixedStep !== undefined) {
+		const step = action.fixedStep;
+		if (step !== 1 && step !== 10 && step !== 100) {
+			return undefined;
+		}
+		return { step, speed: action.axis === "z" ? 3 : DEFAULT_JOG_SPEED_MM_PER_SECOND };
+	}
+	return jog && validateJogStep(jog.step) && validateJogSpeed(jog.speed) ? jog : undefined;
+}
+
 /** ioBroker button state IDs and the fixed action they represent. */
 export const controlActions: Readonly<Record<string, ControlAction>> = {
+	...Object.fromEntries(widgetJogActions.map(({ id, action }) => [id, action])),
 	"printer.control.home.all": { type: "home" },
 	"printer.control.home.x": { type: "home", axis: "x" },
 	"printer.control.home.y": { type: "home", axis: "y" },
@@ -89,7 +111,7 @@ export function checkControlSafety(
 		return checkJobSafety(action.command, printState, getBoolean(status, "pause_resume", "is_paused"));
 	}
 
-	if (!isIdlePrintState(printState)) {
+	if (!isIdlePrintState(printState) || getBoolean(status, "pause_resume", "is_paused") === true) {
 		return {
 			ok: false,
 			reason: `Motion commands require an idle printer; Moonraker reports ${printState ?? "no print state"}.`,
@@ -100,7 +122,11 @@ export function checkControlSafety(
 		return { ok: true };
 	}
 
-	if (!jog || !validateJogStep(jog.step) || !validateJogSpeed(jog.speed)) {
+	if (action.fixedStep !== undefined && getBoolean(status, "pause_resume", "is_paused") !== false) {
+		return { ok: false, reason: "A confirmed unpaused state is required for widget jog commands." };
+	}
+	const parameters = jogParameters(action, jog);
+	if (!parameters) {
 		return { ok: false, reason: "Jog step or speed is outside the permitted range." };
 	}
 
@@ -116,7 +142,7 @@ export function checkControlSafety(
 		return { ok: false, reason: "Moonraker did not provide usable position and axis-limit data." };
 	}
 
-	const target = position + action.direction * jog.step;
+	const target = position + action.direction * parameters.step;
 	if (target < minimum || target > maximum) {
 		return {
 			ok: false,
@@ -135,12 +161,13 @@ export function createControlCommand(action: ControlAction, jog?: JogSettings): 
 	if (action.type === "job") {
 		return action.command === "pause" ? "PAUSE" : action.command === "resume" ? "RESUME" : "CANCEL_PRINT";
 	}
-	if (!jog || !validateJogStep(jog.step) || !validateJogSpeed(jog.speed)) {
+	const parameters = jogParameters(action, jog);
+	if (!parameters) {
 		throw new Error("Jog step or speed is outside the permitted range");
 	}
 
-	const distance = (action.direction * jog.step).toFixed(3);
-	const feedRate = Math.round(jog.speed * 60);
+	const distance = (action.direction * parameters.step).toFixed(3);
+	const feedRate = Math.round(parameters.speed * 60);
 	return [
 		"SAVE_GCODE_STATE NAME=IOBROKER_JOG",
 		"G91",

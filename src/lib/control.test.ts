@@ -3,6 +3,8 @@ import { describe, it } from "mocha";
 import {
 	checkControlSafety,
 	createControlCommand,
+	getControlAction,
+	widgetJogActions,
 	DEFAULT_JOG_SPEED_MM_PER_SECOND,
 	DEFAULT_JOG_STEP_MM,
 	validateJogSpeed,
@@ -66,6 +68,27 @@ describe("printer control", () => {
 		expect(checkControlSafety({ type: "job", command: "pause" }, printing, "paxx12").ok).to.be.true;
 		expect(checkControlSafety({ type: "job", command: "resume" }, printing, "paxx12").ok).to.be.false;
 		expect(checkControlSafety({ type: "job", command: "cancel" }, printing, "paxx12").ok).to.be.true;
+	});
+
+	it("permits only atomic widget distances, still enforcing homing, pause and live axis limits", () => {
+		expect(widgetJogActions).to.have.length(18);
+		const move = widgetJogActions.find(x => x.id.endsWith("xPositive100"))!.action;
+		expect(getControlAction("printer.control.jog.widget.xPositive100")).to.deep.equal(move);
+		expect(getControlAction("printer.control.jog.widget.xPositive99")).to.be.undefined;
+		expect(validateJogStep(100)).to.be.false;
+		expect(createControlCommand(move, { step: 1, speed: 100 })).to.contain("G1 X100.000 F600");
+		expect(checkControlSafety(move, safeStatus, "paxx12").ok).to.be.true;
+		expect(checkControlSafety(move, safeStatus, "original").ok).to.be.false;
+		expect(checkControlSafety(move, { ...safeStatus, pause_resume: { is_paused: true } }, "paxx12").ok).to.be.false;
+		expect(checkControlSafety(move, { ...safeStatus, pause_resume: undefined }, "paxx12").ok).to.be.false;
+		const toolhead = safeStatus.toolhead as Record<string, unknown>;
+		for (const axisStatus of [
+			{ ...toolhead, position: [101, 100, 100] },
+			{ ...toolhead, homed_axes: "yz" },
+			{ ...toolhead, axis_maximum: undefined },
+		]) {
+			expect(checkControlSafety(move, { ...safeStatus, toolhead: axisStatus }, "paxx12").ok).to.be.false;
+		}
 	});
 
 	it("requires homing and keeps jog targets within Moonraker-reported axis limits", () => {

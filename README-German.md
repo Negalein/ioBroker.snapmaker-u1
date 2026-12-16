@@ -11,6 +11,10 @@ Deutscher ioBroker-Adapter zur lokalen Überwachung eines [Snapmaker U1](https:/
 
 > **Frühe Entwicklungsversion:** Steuerfunktionen sind nur für den ausdrücklich gewählten Modus **PAXX12** vorgesehen. Die Original-Firmware wurde für Steuerbefehle nicht validiert. Den Drucker während jeder Steuerung beaufsichtigen.
 
+## Achsensteuerung im Widget
+
+Der Teststand stellt je Achse und Richtung feste Befehle für 1, 10 und 100 mm bereit. Voraussetzung sind ausdrücklich gewähltes PAXX12, kein laufender oder pausierter Druck, eine referenzierte Achse und ein Ziel innerhalb der aktuell von Moonraker gemeldeten Grenzen. Das bisherige Limit von 25 mm am gemeinsamen Jog-Datenpunkt bleibt unverändert. An der Drucker-Firmware wird nichts geändert.
+
 ## Funktionen
 
 - Lokale Moonraker-Verbindung über konfigurierbaren Host und Port (Standard: `7125`).

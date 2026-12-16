@@ -11,6 +11,10 @@ An ioBroker adapter for monitoring a [Snapmaker U1](https://www.snapmaker.com/) 
 
 > This is an early development version. The v0.0.3/v0.0.4 control points are deliberately restricted to an explicitly selected **PAXX12** firmware mode. They do not claim compatibility with the original Snapmaker firmware, which has not been validated. Use printer controls only while attending a clear, safe printer.
 
+## Widget axis controls
+
+The widget test build exposes fixed 1, 10 and 100 mm commands per axis and direction. Commands require explicit PAXX12, idle state, a homed axis and a target within fresh Moonraker bounds. The legacy shared jog-step limit remains 25 mm and is not changed by the widget. No printer firmware changes are required.
+
 ## Current functionality
 
 ### Cameras and print preview
