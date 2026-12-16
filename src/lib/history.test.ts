@@ -32,9 +32,12 @@ describe("print history", () => {
 			})),
 		];
 		try {
-			globalThis.fetch = async (input, options) => {
-				calls.push({ url: String(input), method: options?.method ?? "GET" });
-				return Response.json({ result: { jobs: raw } });
+			globalThis.fetch = (input, options) => {
+				calls.push({
+					url: typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
+					method: options?.method ?? "GET",
+				});
+				return Promise.resolve(Response.json({ result: { jobs: raw } }));
 			};
 			const rows = await readPrintHistory("printer.example", 7125, 800, true);
 			expect(calls).to.deep.equal([
