@@ -11,9 +11,7 @@ An ioBroker adapter for monitoring a [Snapmaker U1](https://www.snapmaker.com/) 
 
 > This is an early development version. The v0.0.3/v0.0.4 control points are deliberately restricted to an explicitly selected **PAXX12** firmware mode. They do not claim compatibility with the original Snapmaker firmware, which has not been validated. Use printer controls only while attending a clear, safe printer.
 
-## Why axis controls were removed
-
-Manual X/Y/Z movements and homing (including Home All) are not available through ioBroker. Testing revealed that a manual Z move can bring the bed into contact with the toolhead. Reported coordinates and axis limits do not establish safe physical clearance, so we removed these controls rather than relying on them. X/Y/Z positions are still available as read-only data. Older ioBroker scripts must stop writing to the removed jog or homing states.
+> **Safety notice:** Manual X/Y/Z movement and homing (including Home All) have been removed. During testing, a manual Z move could bring the print bed into contact with the toolhead. Reported coordinates and travel limits do not guarantee physical clearance. Read-only positions and print-job controls remain available.
 
 ## Current functionality
 
@@ -132,74 +130,4 @@ npm run lint
 npm run build
 ```
 
-The repository was generated with the official [`@iobroker/create-adapter`](https://github.com/ioBroker/create-adapter) tooling and uses TypeScript, JSON Config, adapter tests, and GitHub Actions.
-
-## Releases
-
-A version tag is accepted only when it matches the version in `package.json` and points to a commit on `main`. After all CI checks pass:
-
-- a stable tag such as `v0.0.4` is published to npm as `latest`, then a normal GitHub release is created;
-- a pre-release tag such as `v0.0.5-beta.1` is published to npm as `next`, then a GitHub pre-release is created.
-
-This keeps the GitHub **Latest** release and npm's `latest` tag aligned. Existing versions published before this automation are not changed retroactively.
-
-## Roadmap
-
-1. Validate v0.0.4 tool change, lane unload, temperature, and manual extrusion paths on a physical PAXX12 U1, then document the tested firmware/macro combination.
-2. Add a parking control only after a U1/PAXX12 parking macro and its safe preconditions are documented and physically validated.
-3. Validate Moonraker payloads and capabilities on a physical U1 running original firmware before enabling any control for it.
-4. Extend automated tests for print, material and media data.
-5. Validate shutdown and restart in compact mode.
-6. Complete hardware acceptance for the native Spoolman service before legacy script cutover.
-
-## Disclaimer
-
-Snapmaker and U1 are trademarks of their respective owners. This is an independent community project and is not affiliated with or endorsed by Snapmaker.
-
-## Native Spoolman integration
-
-See [Spoolman setup, states and safe VIS migration](docs/spoolman.md). The legacy script remains active until successful hardware acceptance; native Telegram notifications are off by default. VIS widgets must use native adapter states directly.
-
-## Changelog
-
-### 0.0.15 (2026-12-13)
-
-- (Negalein) Add the read-only `printer.info.unreachable` state as the inverse of `info.connection`. Klipper readiness and Spoolman connection status remain separate.
-
-### 0.0.14 (2026-11-24)
-
-- (Negalein) Add native four-lane Spoolman API monitoring and configurable Telegram warnings. Publish data exclusively under `snapmaker-u1.N.spoolman`; migrate own VIS HTML Widget to these native states.
-- (Negalein) Fix readable camera labels, reset Spoolman health on disconnect/stop, and refresh weights every 30 seconds by default.
-- Live Telegram delivery and the three VIS widgets still require acceptance on the active server.
-
-### 0.0.13 (2026-11-20)
-
-- (Negalein) Align state roles with the ioBroker role model and add an optional help message for AI agents and script authors.
-
-### 0.0.12 (2026-11-15)
-
-- (Negalein) Use the official ioBroker release workflow and keep the seven newest published release notes.
-
-### 0.0.11 (2026-11-15)
-
-- (Negalein) Fix the invalid acceleration state role and migrate existing installations.
-
-### 0.0.10 (2026-11-15)
-
-- (Negalein) Restore the tested tag-to-npm-to-GitHub-release workflow and publish the corrected documentation package.
-
-### 0.0.9 (2026-11-15)
-
-- (Negalein) Restore the English main README and add a separate German README.
-
-### 0.0.8 (2026-11-15)
-
-- (Negalein) Add the separate German README for GitHub and npm.
-
-Older entries are available in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
-
-## License
-
-Copyright (c) 2026 Negalein <negalein@gmail.com>
-
-Licensed under the [MIT License](LICENSE).
+The repository was generated with the official [`@iobroker/create-adapter`](https://github.com/ioB

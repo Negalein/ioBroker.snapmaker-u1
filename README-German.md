@@ -11,9 +11,7 @@ Deutscher ioBroker-Adapter zur lokalen Überwachung eines [Snapmaker U1](https:/
 
 > **Frühe Entwicklungsversion:** Steuerfunktionen sind nur für den ausdrücklich gewählten Modus **PAXX12** vorgesehen. Die Original-Firmware wurde für Steuerbefehle nicht validiert. Den Drucker während jeder Steuerung beaufsichtigen.
 
-## Warum die Achsensteuerung entfernt wurde
-
-Manuelle X/Y/Z-Fahrten und Referenzfahrten (einschließlich Home All) sind über ioBroker nicht verfügbar. Beim Test konnte das Druckbett bei einer manuellen Z-Fahrt am Druckkopf anschlagen. Gemeldete Koordinaten und Verfahrgrenzen garantieren keinen sicheren Abstand. Deshalb wurden diese Befehle entfernt. X/Y/Z-Positionen bleiben als lesbare Datenpunkte verfügbar. Bestehende ioBroker-Skripte dürfen die entfernten Fahr- und Referenzbefehle nicht mehr verwenden.
+> **Sicherheitshinweis:** Manuelle X/Y/Z-Fahrten und Referenzfahrten (einschließlich Home All) wurden entfernt. Beim Test konnte das Druckbett bei einer manuellen Z-Fahrt am Druckkopf anschlagen. Gemeldete Koordinaten und Verfahrgrenzen garantieren keinen sicheren Abstand. Positionsanzeige und Druckauftragssteuerung bleiben verfügbar.
 
 ## Funktionen
 

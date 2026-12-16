@@ -1,8 +1,21 @@
 {
 	"common": {
 		"name": "snapmaker-u1",
-		"version": "0.0.15",
+		"version": "0.0.16",
 		"news": {
+			"0.0.16": {
+				"en": "Safety: Remove manual X/Y/Z movement and homing (Home All).",
+				"de": "Sicherheit: Manuelle X/Y/Z-Fahrten und Referenzfahrten (Home All) entfernt.",
+				"ru": "Безопасность: удалены ручное перемещение по X/Y/Z и возврат в исходное положение (Home All).",
+				"pt": "Segurança: removidos os movimentos manuais X/Y/Z e o referenciamento (Home All).",
+				"nl": "Veiligheid: handmatige X/Y/Z-beweging en refereren (Home All) verwijderd.",
+				"fr": "Sécurité : suppression des déplacements manuels X/Y/Z et de la prise d’origine (Home All).",
+				"it": "Sicurezza: rimossi i movimenti manuali X/Y/Z e il ritorno all’origine (Home All).",
+				"es": "Seguridad: se eliminaron los movimientos manuales X/Y/Z y la referencia de ejes (Home All).",
+				"pl": "Bezpieczeństwo: usunięto ręczne ruchy X/Y/Z i bazowanie osi (Home All).",
+				"uk": "Безпека: вилучено ручний рух X/Y/Z і повернення осей до початкового положення (Home All).",
+				"zh-cn": "安全：已移除手动 X/Y/Z 移动和归零（Home All）。"
+			},
 			"0.0.15": {
 				"en": "Add a read-only printer unreachable indicator for ioBroker type detection without changing existing states.",
 				"de": "Ergänzt einen schreibgeschützten Datenpunkt zur Nichterreichbarkeit des Druckers für die ioBroker-Geräteerkennung. Bestehende Datenpunkte bleiben unverändert.",
