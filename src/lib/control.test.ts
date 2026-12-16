@@ -7,7 +7,9 @@ describe("printer control", () => {
 		const obsolete = ["step", "speed"].map(setting => `printer.control.jog.${setting}`);
 		for (const axis of ["all", "x", "y", "z"]) {
 			obsolete.push(`printer.control.home.${axis}`);
-			if (axis === "all") continue;
+			if (axis === "all") {
+				continue;
+			}
 			for (const direction of ["Positive", "Negative"]) {
 				obsolete.push(`printer.control.jog.${axis}${direction}`);
 				for (const step of [1, 10, 100]) {
