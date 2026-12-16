@@ -11,11 +11,9 @@ An ioBroker adapter for monitoring a [Snapmaker U1](https://www.snapmaker.com/) 
 
 > This is an early development version. The v0.0.3/v0.0.4 control points are deliberately restricted to an explicitly selected **PAXX12** firmware mode. They do not claim compatibility with the original Snapmaker firmware, which has not been validated. Use printer controls only while attending a clear, safe printer.
 
-## Widget axis controls
+## Why axis controls were removed
 
-The widget test build exposes fixed 1, 10 and 100 mm commands per axis and direction. Commands require explicit PAXX12, idle state, a homed axis and a target within fresh Moonraker bounds. The legacy shared jog-step limit remains 25 mm and is not changed by the widget. No printer firmware changes are required.
-
-For safety, manual Z jogging and homing that includes Z are disabled in this test build. Do not retry Z movement to diagnose a physical collision.
+Manual X/Y/Z movements and homing (including Home All) are not available through ioBroker. Testing revealed that a manual Z move can bring the bed into contact with the toolhead. Reported coordinates and axis limits do not establish safe physical clearance, so we removed these controls rather than relying on them. X/Y/Z positions are still available as read-only data. Older ioBroker scripts must stop writing to the removed jog or homing states.
 
 ## Current functionality
 
@@ -48,18 +46,16 @@ The monitoring states are read-only. The two fan speed states and the guarded PA
 - Supports the original firmware and PAXX12 as selectable configuration modes; protocol-specific features will follow after validation against real devices.
 - Reads AFC and Spoolman metadata through Moonraker. Direct Spoolman inventory access is not implemented.
 
-### Motion and print control (PAXX12 only)
+### Print-job control (PAXX12 only)
 
-Set **Firmware mode** to **PAXX12 firmware** to enable the control states. `auto` and `original` modes deliberately reject every Home, Jog, Pause, Resume and Cancel request. This avoids claiming support for the original firmware before it has been physically verified.
+Set **Firmware mode** to **PAXX12 firmware** to enable the control states. `auto` and `original` modes deliberately reject every Pause, Resume and Cancel request. This avoids claiming support for the original firmware before it has been physically verified.
 
-Each new motion/print control request first fetches a fresh Moonraker status and passes one central safety check. The adapter sends only fixed, internally generated Klipper commands; it does not expose a free-form G-code state.
+Each new print-job control request first fetches a fresh Moonraker status and passes one central safety check. The adapter sends only fixed, internally generated Klipper commands; it does not expose a free-form G-code state.
 
-- Home commands use `G28` or `G28 X`, `G28 Y`, `G28 Z` and are allowed only when `print_stats.state` is `standby`, `complete` or `cancelled`.
-- Jog commands are limited to **0.1–25 mm** at **1–100 mm/s**. They require an idle printer, a homed target axis, finite current coordinates, and Moonraker-reported `axis_minimum`/`axis_maximum` values that contain the target. The generated script saves and restores the Klipper G-code state.
 - `Pause` is permitted only while printing; `Resume` only while paused; and `Cancel` only while printing or paused.
 - Commands are serialized, buttons reset to `false` after handling, and rejected/failed requests are published in `printer.control.lastError`.
 
-The control commands and their safety rules are unit-tested, but the new motion and job-control paths still need validation on a physical PAXX12-equipped U1 before relying on them in everyday operation.
+The control commands and their safety rules are unit-tested, but the job-control paths still need validation on a physical PAXX12-equipped U1 before relying on them in everyday operation.
 
 ### Toolhead control (PAXX12 + detected capability only)
 
@@ -111,13 +107,9 @@ The supported AFC Lite macros are verified against [the PAXX12 AFC Lite configur
 | `printer.tools.tool0` … `.tool3`                                                                      | number/string  | Includes read-only heater power, pressure advance and smooth-time telemetry when reported.                |
 | `printer.bed.power`                                                                                    | number         | Read-only bed heater output in percent.                                                                   |
 | `printer.fans.*` / `printer.sensors.*`                                                                 | number         | Dynamically discovered read-only fan/RPM and temperature telemetry.                                       |
-| `printer.control.home.all`, `.x`, `.y`, `.z`                                                          | boolean button | Write `true` to home all axes or the selected axis. Resets to `false`.                                    |
-| `printer.control.jog.step`                                                                            | number         | Jog distance in mm (0.1–25).                                                                              |
-| `printer.control.jog.speed`                                                                           | number         | Jog speed in mm/s (1–100).                                                                                |
-| `printer.control.jog.xPositive`, `.xNegative`, `.yPositive`, `.yNegative`, `.zPositive`, `.zNegative` | boolean button | Write `true` to move by the configured step and speed. Resets to `false`.                                 |
 | `printer.control.job.pause`, `.resume`, `.cancel`                                                     | boolean button | Write `true` to control the current print when its current state permits it. Resets to `false`.           |
 | `printer.control.safety.enabled`                                                                      | boolean        | `true` only when PAXX12 mode was explicitly selected.                                                     |
-| `printer.control.safety.homingAllowed`, `.joggingAllowed`, `.jobControlAllowed`                       | boolean        | Current availability hints from the last Moonraker status. Every request is checked again before sending. |
+| `printer.control.safety.jobControlAllowed`                       | boolean        | Current availability hints from the last Moonraker status. Every request is checked again before sending. |
 | `printer.control.safety.reason`                                                                       | string         | Reason why control is unavailable or a reminder that individual requests are rechecked.                   |
 | `printer.control.lastCommand` / `printer.control.lastError`                                           | string         | Last accepted control state ID / latest rejected or failed request reason.                                |
 | `printer.control.toolhead.change.e0` … `.e3`                                                          | boolean button | Changes to and loads the selected AFC lane only when the matching `CHANGE_TOOL` capability is detected.   |

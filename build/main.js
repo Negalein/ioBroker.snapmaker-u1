@@ -47,40 +47,9 @@ const moonraker_1 = require("./lib/moonraker");
 const print_estimate_1 = require("./lib/print-estimate");
 const status_1 = require("./lib/status");
 const toolhead_1 = require("./lib/toolhead");
-const jogStepId = "printer.control.jog.step";
-const jogSpeedId = "printer.control.jog.speed";
 const extrusionDistanceId = "printer.control.extrusion.distance";
 const extrusionSpeedId = "printer.control.extrusion.speed";
-const widgetMotionAllowedId = "printer.control.safety.widgetMotionAllowed";
-const widgetMotionResultId = "printer.control.widgetMotionResult";
 const controlStateDefinitions = [
-    ...control_1.widgetJogActions.map(({ id, action }) => ({
-        id,
-        name: `Jog ${action.axis.toUpperCase()} ${action.direction === 1 ? "+" : "-"}${action.fixedStep} mm (widget)`,
-        type: "boolean",
-        role: "button",
-        read: false,
-        write: true,
-        def: false,
-    })),
-    {
-        id: widgetMotionAllowedId,
-        name: "Available widget jog commands",
-        type: "string",
-        role: "json",
-        read: true,
-        write: false,
-        def: "[]",
-    },
-    {
-        id: widgetMotionResultId,
-        name: "Last widget motion result",
-        type: "string",
-        role: "json",
-        read: true,
-        write: false,
-        def: "",
-    },
     {
         id: "printer.motion.position.x",
         name: "X position",
@@ -112,120 +81,6 @@ const controlStateDefinitions = [
         unit: "mm",
     },
     {
-        id: "printer.control.home.all",
-        name: "Home all axes",
-        type: "boolean",
-        role: "button",
-        read: true,
-        write: true,
-        def: false,
-    },
-    {
-        id: "printer.control.home.x",
-        name: "Home X axis",
-        type: "boolean",
-        role: "button",
-        read: true,
-        write: true,
-        def: false,
-    },
-    {
-        id: "printer.control.home.y",
-        name: "Home Y axis",
-        type: "boolean",
-        role: "button",
-        read: true,
-        write: true,
-        def: false,
-    },
-    {
-        id: "printer.control.home.z",
-        name: "Home Z axis",
-        type: "boolean",
-        role: "button",
-        read: true,
-        write: true,
-        def: false,
-    },
-    {
-        id: jogStepId,
-        name: "Jog step",
-        type: "number",
-        role: "level",
-        read: true,
-        write: true,
-        def: control_1.DEFAULT_JOG_STEP_MM,
-        unit: "mm",
-        min: control_1.MIN_JOG_STEP_MM,
-        max: control_1.MAX_JOG_STEP_MM,
-    },
-    {
-        id: jogSpeedId,
-        name: "Jog speed",
-        type: "number",
-        role: "level",
-        read: true,
-        write: true,
-        def: control_1.DEFAULT_JOG_SPEED_MM_PER_SECOND,
-        unit: "mm/s",
-        min: control_1.MIN_JOG_SPEED_MM_PER_SECOND,
-        max: control_1.MAX_JOG_SPEED_MM_PER_SECOND,
-    },
-    {
-        id: "printer.control.jog.xPositive",
-        name: "Jog X positive",
-        type: "boolean",
-        role: "button",
-        read: true,
-        write: true,
-        def: false,
-    },
-    {
-        id: "printer.control.jog.xNegative",
-        name: "Jog X negative",
-        type: "boolean",
-        role: "button",
-        read: true,
-        write: true,
-        def: false,
-    },
-    {
-        id: "printer.control.jog.yPositive",
-        name: "Jog Y positive",
-        type: "boolean",
-        role: "button",
-        read: true,
-        write: true,
-        def: false,
-    },
-    {
-        id: "printer.control.jog.yNegative",
-        name: "Jog Y negative",
-        type: "boolean",
-        role: "button",
-        read: true,
-        write: true,
-        def: false,
-    },
-    {
-        id: "printer.control.jog.zPositive",
-        name: "Jog Z positive",
-        type: "boolean",
-        role: "button",
-        read: true,
-        write: true,
-        def: false,
-    },
-    {
-        id: "printer.control.jog.zNegative",
-        name: "Jog Z negative",
-        type: "boolean",
-        role: "button",
-        read: true,
-        write: true,
-        def: false,
-    },
-    {
         id: "printer.control.job.pause",
         name: "Pause print",
         type: "boolean",
@@ -255,24 +110,6 @@ const controlStateDefinitions = [
     {
         id: "printer.control.safety.enabled",
         name: "Control enabled for selected firmware",
-        type: "boolean",
-        role: "indicator",
-        read: true,
-        write: false,
-        def: false,
-    },
-    {
-        id: "printer.control.safety.homingAllowed",
-        name: "Homing currently allowed",
-        type: "boolean",
-        role: "indicator",
-        read: true,
-        write: false,
-        def: false,
-    },
-    {
-        id: "printer.control.safety.joggingAllowed",
-        name: "At least one jog move currently allowed",
         type: "boolean",
         role: "indicator",
         read: true,
@@ -621,17 +458,12 @@ class SnapmakerU1 extends utils.Adapter {
             const relativeId = id.slice(this.namespace.length + 1);
             const controlAction = (0, control_1.getControlAction)(relativeId);
             const toolheadAction = (0, toolhead_1.getToolheadAction)(relativeId);
-            const isJogSetting = relativeId === jogStepId || relativeId === jogSpeedId;
             const isExtrusionSetting = relativeId === extrusionDistanceId || relativeId === extrusionSpeedId;
-            if (!fans_1.fanNames[relativeId] && !controlAction && !toolheadAction && !isJogSetting && !isExtrusionSetting) {
+            if (!fans_1.fanNames[relativeId] && !controlAction && !toolheadAction && !isExtrusionSetting) {
                 return;
             }
             this.commandQueue = this.commandQueue.then(async () => {
                 if (this.stopping) {
-                    return;
-                }
-                if (isJogSetting) {
-                    await this.updateJogSetting(relativeId, state.val);
                     return;
                 }
                 if (controlAction) {
@@ -698,9 +530,6 @@ class SnapmakerU1 extends utils.Adapter {
             "fans",
             "sensors",
             "control",
-            "control.home",
-            "control.jog",
-            "control.jog.widget",
             "control.job",
             "control.safety",
             "control.tools",
@@ -741,8 +570,7 @@ class SnapmakerU1 extends utils.Adapter {
             });
         }
         await this.initializeControlStates();
-        await this.setStateAsync(widgetMotionAllowedId, "[]", true);
-        await this.setStateAsync(widgetMotionResultId, "", true);
+        await this.removeObsoleteAxisControls();
         if (!this.config.host.trim()) {
             this.log.warn("Moonraker host is not configured. Set it in the adapter settings to connect the printer.");
             return;
@@ -925,31 +753,25 @@ class SnapmakerU1 extends utils.Adapter {
             }
         }
     }
-    /** Reads the persisted jog settings and falls back to the safe defaults when necessary. */
-    async getJogSettings() {
-        const [stepState, speedState] = await Promise.all([
-            this.getStateAsync(jogStepId),
-            this.getStateAsync(jogSpeedId),
-        ]);
-        const step = stepState?.val;
-        const speed = speedState?.val;
-        return {
-            step: (0, control_1.validateJogStep)(step) ? step : control_1.DEFAULT_JOG_STEP_MM,
-            speed: (0, control_1.validateJogSpeed)(speed) ? speed : control_1.DEFAULT_JOG_SPEED_MM_PER_SECOND,
-        };
-    }
-    /** Acknowledges valid jog settings and restores the last safe setting on invalid input. */
-    async updateJogSetting(id, value) {
-        const isStep = id === jogStepId;
-        if ((isStep && (0, control_1.validateJogStep)(value)) || (!isStep && (0, control_1.validateJogSpeed)(value))) {
-            await this.setStateAsync(id, value, true);
-            return;
+    /** Cleans up adapter-owned axis objects left by older installs. No old command is subscribed. */
+    async removeObsoleteAxisControls() {
+        for (const [id, recursive] of [
+            ["printer.control.home", true],
+            ["printer.control.jog", true],
+            ["printer.control.safety.homingAllowed", false],
+            ["printer.control.safety.joggingAllowed", false],
+            ["printer.control.safety.widgetMotionAllowed", false],
+            ["printer.control.widgetMotionResult", false],
+        ]) {
+            try {
+                if (await this.getObjectAsync(id)) {
+                    await this.delObjectAsync(id, { recursive });
+                }
+            }
+            catch (error) {
+                this.log.warn(`Could not remove obsolete axis-control object ${id}: ${String(error)}`);
+            }
         }
-        const settings = await this.getJogSettings();
-        await this.setStateAsync(id, isStep ? settings.step : settings.speed, true);
-        await this.setControlFailure(isStep
-            ? `Jog step must be a number from ${control_1.MIN_JOG_STEP_MM} to ${control_1.MAX_JOG_STEP_MM} mm.`
-            : `Jog speed must be a number from ${control_1.MIN_JOG_SPEED_MM_PER_SECOND} to ${control_1.MAX_JOG_SPEED_MM_PER_SECOND} mm/s.`);
     }
     /** Reads persisted manual-extrusion settings and falls back to conservative defaults. */
     async getExtrusionSettings() {
@@ -1059,74 +881,44 @@ class SnapmakerU1 extends utils.Adapter {
             await this.setStateAsync(id, false, true);
             return;
         }
-        const widgetMotion = id === "printer.control.home.all" || (action.type === "jog" && action.fixedStep !== undefined);
         try {
-            if (widgetMotion) {
-                const info = await (0, moonraker_1.getPrinterInfo)({
-                    host: this.config.host,
-                    port: this.config.port,
-                    timeoutMs: this.getRequestTimeoutMs(),
-                });
-                if (info.state?.toLowerCase() !== "ready") {
-                    throw new Error("Klipper is not ready for motion.");
-                }
-            }
             const status = await (0, status_1.readStatus)(this.config.host, this.config.port, this.getRequestTimeoutMs(), false);
-            const jog = await this.getJogSettings();
-            const safety = (0, control_1.checkControlSafety)(action, status, this.config.firmware, jog);
-            await this.updateControlSafety(status, jog);
+            const safety = (0, control_1.checkControlSafety)(action, status, this.config.firmware);
+            await this.updateControlSafety(status);
             if (!safety.ok) {
                 throw new Error(safety.reason ?? "Control command was rejected by the safety check.");
             }
             await (0, moonraker_1.executeGcodeScript)({
                 host: this.config.host,
                 port: this.config.port,
-                timeoutMs: widgetMotion ? Math.max(this.getRequestTimeoutMs(), 90000) : this.getRequestTimeoutMs(),
-                script: (0, control_1.createControlCommand)(action, jog),
+                timeoutMs: this.getRequestTimeoutMs(),
+                script: (0, control_1.createControlCommand)(action),
             });
             await this.setStateAsync("printer.control.lastCommand", id, true);
             await this.setStateAsync("printer.control.lastError", "", true);
             const updatedStatus = await (0, status_1.readStatus)(this.config.host, this.config.port, this.getRequestTimeoutMs(), false);
             await this.updateStatusStates(updatedStatus);
-            if (widgetMotion) {
-                await this.setStateAsync(widgetMotionResultId, JSON.stringify({ id, ok: true, ts: Date.now() }), true);
-            }
         }
         catch (error) {
             const message = error instanceof Error ? error.message : String(error);
             this.log.warn(`Control command ${id} rejected or failed: ${message}`);
             await this.setControlFailure(message);
-            if (widgetMotion) {
-                await this.setStateAsync(widgetMotionResultId, JSON.stringify({ id, ok: false, ts: Date.now() }), true);
-            }
         }
         finally {
             await this.setStateAsync(id, false, true);
         }
     }
     /** Publishes centralized control availability from the latest Moonraker status. */
-    async updateControlSafety(status, jog) {
-        const settings = jog ?? (await this.getJogSettings());
-        const homingSafety = (0, control_1.checkControlSafety)({ type: "home" }, status, this.config.firmware);
-        const joggingAllowed = Object.values(control_1.controlActions).some(action => action.type === "jog" &&
-            action.fixedStep === undefined &&
-            (0, control_1.checkControlSafety)(action, status, this.config.firmware, settings).ok);
-        const jobControlAllowed = Object.values(control_1.controlActions).some(action => action.type === "job" && (0, control_1.checkControlSafety)(action, status, this.config.firmware, settings).ok);
+    async updateControlSafety(status) {
         const enabled = (0, control_1.supportsControl)(this.config.firmware);
+        const jobControlAllowed = Object.values(control_1.controlActions).some(action => (0, control_1.checkControlSafety)(action, status, this.config.firmware).ok);
         const reason = enabled
-            ? homingSafety.ok
-                ? "PAXX12 control is enabled; individual commands are checked again immediately before execution."
-                : (homingSafety.reason ?? "Motion control is unavailable.")
-            : (homingSafety.reason ?? "Printer control is disabled.");
+            ? "PAXX12 print-job control is enabled; requests are checked again before execution."
+            : "Printer control is enabled only when firmware mode is explicitly set to PAXX12.";
         await Promise.all([
             this.setStateChangedAsync("printer.control.safety.enabled", enabled, true),
-            this.setStateChangedAsync("printer.control.safety.homingAllowed", homingSafety.ok, true),
-            this.setStateChangedAsync("printer.control.safety.joggingAllowed", joggingAllowed, true),
             this.setStateChangedAsync("printer.control.safety.jobControlAllowed", jobControlAllowed, true),
             this.setStateChangedAsync("printer.control.safety.reason", reason, true),
-            this.setStateChangedAsync(widgetMotionAllowedId, JSON.stringify(control_1.widgetJogActions
-                .filter(({ action }) => (0, control_1.checkControlSafety)(action, status, this.config.firmware).ok)
-                .map(({ id }) => id)), true),
         ]);
     }
     /** Publishes live macro detection and safety diagnostics for the optional U1 toolhead controls. */
@@ -1171,7 +963,7 @@ class SnapmakerU1 extends utils.Adapter {
         }
         return "Detected PAXX12/AFC capabilities are ready. Parking remains disabled because no verified parking macro is supported.";
     }
-    /** Stores a visible failure message for rejected commands and invalid jog settings. */
+    /** Stores a visible failure message for rejected commands and invalid settings. */
     async setControlFailure(message) {
         await Promise.all([
             this.setStateAsync("printer.control.lastError", message, true),

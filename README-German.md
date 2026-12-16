@@ -11,11 +11,9 @@ Deutscher ioBroker-Adapter zur lokalen Überwachung eines [Snapmaker U1](https:/
 
 > **Frühe Entwicklungsversion:** Steuerfunktionen sind nur für den ausdrücklich gewählten Modus **PAXX12** vorgesehen. Die Original-Firmware wurde für Steuerbefehle nicht validiert. Den Drucker während jeder Steuerung beaufsichtigen.
 
-## Achsensteuerung im Widget
+## Warum die Achsensteuerung entfernt wurde
 
-Der Teststand stellt je Achse und Richtung feste Befehle für 1, 10 und 100 mm bereit. Voraussetzung sind ausdrücklich gewähltes PAXX12, kein laufender oder pausierter Druck, eine referenzierte Achse und ein Ziel innerhalb der aktuell von Moonraker gemeldeten Grenzen. Das bisherige Limit von 25 mm am gemeinsamen Jog-Datenpunkt bleibt unverändert. An der Drucker-Firmware wird nichts geändert.
-
-Sicherheitssperre: Dieser Teststand blockiert manuelle Z-Fahrten und Referenzfahrten, die Z einschließen. Einen physischen Anschlag nicht durch erneutes Verfahren testen.
+Manuelle X/Y/Z-Fahrten und Referenzfahrten (einschließlich Home All) sind über ioBroker nicht verfügbar. Beim Test konnte das Druckbett bei einer manuellen Z-Fahrt am Druckkopf anschlagen. Gemeldete Koordinaten und Verfahrgrenzen garantieren keinen sicheren Abstand. Deshalb wurden diese Befehle entfernt. X/Y/Z-Positionen bleiben als lesbare Datenpunkte verfügbar. Bestehende ioBroker-Skripte dürfen die entfernten Fahr- und Referenzbefehle nicht mehr verwenden.
 
 ## Funktionen
 
@@ -27,7 +25,7 @@ Sicherheitssperre: Dieser Teststand blockiert manuelle Z-Fahrten und Referenzfah
 - Kameraerkennung und Druckvorschau-URL. Die ETA bleibt auch bei deaktivierter Vorschau verfügbar.
 - Automatisch erkannte, schreibgeschützte Lüfter-/RPM- und Temperatursensorwerte unter `printer.fans.*` und `printer.sensors.*`.
 - AFC-/Spoolman-Status und Lane-Metadaten via Moonraker; native Spoolman-API für Restgewichte und Warnungen unter `snapmaker-u1.N.spoolman`.
-- Abgesicherte Home-, Jog-, Druck-, Toolhead- und Extrusionssteuerung für PAXX12.
+- Abgesicherte Druck-, Toolhead- und Extrusionssteuerung für PAXX12.
 
 ## Kameras, Vorschau und Lüfter
 
@@ -39,12 +37,10 @@ Die Deckellüfter werden über `printer.cover.circulation.speed` und `printer.co
 
 ## PAXX12-Sicherheit
 
-Zum Aktivieren der Steuerung den **Firmware-Modus** auf **PAXX12-Firmware** setzen. `auto` und `original` lehnen bewusst alle Home-, Jog- und Drucksteuerungsanfragen ab.
+Zum Aktivieren der Steuerung den **Firmware-Modus** auf **PAXX12-Firmware** setzen. `auto` und `original` lehnen bewusst alle Drucksteuerungsanfragen ab.
 
 Jede Anfrage holt zuerst einen frischen Moonraker-Status und durchläuft eine Sicherheitsprüfung. Der Adapter sendet ausschließlich feste, intern erzeugte Klipper-Befehle; es gibt keinen frei beschreibbaren G-Code-Datenpunkt.
 
-- `printer.control.home.all`, `.x`, `.y` und `.z` verwenden `G28` und sind nur im Leerlauf erlaubt.
-- Jog-Befehle sind auf **0,1–25 mm** bei **1–100 mm/s** begrenzt. Sie verlangen referenzierte Achsen und gültige Moonraker-Achsgrenzen.
 - `Pause` ist nur beim Drucken, `Resume` nur bei Pause und `Cancel` nur beim Drucken oder bei Pause verfügbar.
 - Fehler und abgelehnte Anfragen stehen in `printer.control.lastError`.
 
