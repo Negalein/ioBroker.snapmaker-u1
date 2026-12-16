@@ -7,7 +7,7 @@
 
 German documentation: [README-German.md](README-German.md).
 
-An ioBroker adapter for monitoring a [Snapmaker U1](https://www.snapmaker.com/) through its local Moonraker service, with top-cover fan control, AFC/Spoolman metadata, camera discovery, print-preview URLs and guarded PAXX12 motion, print and optional toolhead controls.
+An ioBroker adapter for monitoring a [Snapmaker U1](https://www.snapmaker.com/) through its local Moonraker service, with top-cover fan control, AFC/Spoolman metadata, camera discovery, print-preview URLs and guarded PAXX12 print and optional toolhead controls.
 
 > This is an early development version. The v0.0.3/v0.0.4 control points are deliberately restricted to an explicitly selected **PAXX12** firmware mode. They do not claim compatibility with the original Snapmaker firmware, which has not been validated. Use printer controls only while attending a clear, safe printer.
 
@@ -134,4 +134,20 @@ npm run lint
 npm run build
 ```
 
-The repository was generated with the official [`@iobroker/create-adapter`](https://github.com/ioB
+The repository was generated with the official [ioBroker adapter generator](https://github.com/ioBroker/create-adapter).
+
+## Changelog
+
+### 0.0.17 (2026-12-16)
+
+- Add read-only history for up to ten recent Moonraker print jobs, with results, duration and optional previews.
+
+### 0.0.16 (2026-12-16)
+
+- Removed manual X/Y/Z motion and homing for safety.
+
+See [CHANGELOG_OLD.md](CHANGELOG_OLD.md) for older changes.
+
+## License
+
+MIT; see [LICENSE](LICENSE).

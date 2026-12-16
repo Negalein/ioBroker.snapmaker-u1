@@ -1,8 +1,21 @@
 {
 	"common": {
 		"name": "snapmaker-u1",
-		"version": "0.0.16",
+		"version": "0.0.17",
 		"news": {
+			"0.0.17": {
+				"en": "Add read-only history for up to ten recent Moonraker print jobs, with results, duration and optional previews.",
+				"de": "Schreibgeschützte Historie für bis zu zehn Moonraker-Drucke mit Ergebnis, Dauer und optionalem Vorschaubild.",
+				"ru": "Добавлена история до десяти недавних заданий Moonraker с результатами, длительностью и эскизами.",
+				"pt": "Adicionado histórico de até dez impressões recentes do Moonraker com resultado, duração e miniatura opcional.",
+				"nl": "Voegt een overzicht toe van maximaal tien recente Moonraker-afdrukken met resultaat, duur en optionele miniatuur.",
+				"fr": "Ajout de l’historique des dix dernières impressions Moonraker avec résultat, durée et aperçu facultatif.",
+				"it": "Aggiunta la cronologia di un massimo di dieci stampe recenti di Moonraker, con esito, durata e anteprima facoltativa.",
+				"es": "Añade el historial de hasta diez impresiones recientes de Moonraker con resultado, duración y vista previa opcional.",
+				"pl": "Dodano historię do dziesięciu ostatnich wydruków Moonrakera z wynikiem, czasem i opcjonalną miniaturą.",
+				"uk": "Додано історію до десяти останніх завдань Moonraker з результатом, тривалістю й необов’язковим ескізом.",
+				"zh-cn": "新增最近十次 Moonraker 打印任务的只读历史记录，包含结果、时长及可选预览。"
+			},
 			"0.0.16": {
 				"en": "Safety: Remove manual X/Y/Z movement and homing (Home All).",
 				"de": "Sicherheit: Manuelle X/Y/Z-Fahrten und Referenzfahrten (Home All) entfernt.",

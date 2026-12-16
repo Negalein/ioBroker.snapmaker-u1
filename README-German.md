@@ -105,6 +105,10 @@ Snapmaker und U1 sind Marken ihrer jeweiligen Inhaber. Dies ist ein unabhängige
 
 ## Änderungsprotokoll
 
+### 0.0.17 (2026-12-16)
+
+- Schreibgeschützte Historie für bis zu zehn Moonraker-Drucke mit Ergebnis, Dauer und optionalem Vorschaubild.
+
 ### 0.0.14 (2026-11-24)
 
 - (Negalein) Native Spoolman-API für vier Slots, Restgewichte und konfigurierbare Telegram-Warnungen ergänzt.
