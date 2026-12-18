@@ -138,6 +138,11 @@ The repository was generated with the official [ioBroker adapter generator](http
 
 ## Changelog
 
+### 0.0.18 (2026-12-18)
+
+- Correct repository metadata and the README copyright notice.
+- Refresh locked indirect dependencies for development and CI.
+
 ### 0.0.17 (2026-12-16)
 
 - Add read-only history for up to ten recent Moonraker print jobs, with results, duration and optional previews.

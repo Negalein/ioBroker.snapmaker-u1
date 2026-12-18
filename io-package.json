@@ -1,8 +1,21 @@
 {
 	"common": {
 		"name": "snapmaker-u1",
-		"version": "0.0.17",
+		"version": "0.0.18",
 		"news": {
+			"0.0.18": {
+				"en": "Improve repository metadata and maintenance.",
+				"de": "Verbessert Repository-Metadaten und Wartung.",
+				"ru": "Улучшены метаданные репозитория и сопровождение.",
+				"pt": "Melhora os metadados do repositório e a manutenção.",
+				"nl": "Verbetert repositorymetadata en onderhoud.",
+				"fr": "Améliore les métadonnées du dépôt et la maintenance.",
+				"it": "Migliora i metadati del repository e la manutenzione.",
+				"es": "Mejora los metadatos del repositorio y el mantenimiento.",
+				"pl": "Ulepsza metadane repozytorium i utrzymanie.",
+				"uk": "Покращено метадані репозиторію та супровід.",
+				"zh-cn": "改进仓库元数据和维护工作。"
+			},
 			"0.0.17": {
 				"en": "Add read-only history for up to ten recent Moonraker print jobs, with results, duration and optional previews.",
 				"de": "Schreibgeschützte Historie für bis zu zehn Moonraker-Drucke mit Ergebnis, Dauer und optionalem Vorschaubild.",
@@ -80,19 +93,6 @@
 				"pl": "Używa oficjalnego procesu wydawniczego ioBroker i zachowuje siedem najnowszych opublikowanych informacji o wydaniu.",
 				"uk": "Використовує офіційний процес випуску ioBroker і зберігає сім найновіших опублікованих приміток до випуску.",
 				"zh-cn": "使用官方 ioBroker 发布工作流，并保留最近七个已发布版本的发行说明。"
-			},
-			"0.0.11": {
-				"en": "Fix the invalid acceleration state role and migrate existing installations.",
-				"de": "Korrigiert die ungültige Rolle des Beschleunigungsdatenpunkts und migriert bestehende Installationen.",
-				"ru": "Исправлена недопустимая роль состояния ускорения и добавлена миграция для существующих установок.",
-				"pt": "Corrige a função inválida do estado de aceleração e migra instalações existentes.",
-				"nl": "Corrigeert de ongeldige rol van de versnellingsstatus en migreert bestaande installaties.",
-				"fr": "Corrige le rôle non valide de l’état d’accélération et migre les installations existantes.",
-				"it": "Corregge il ruolo non valido dello stato di accelerazione e migra le installazioni esistenti.",
-				"es": "Corrige el rol no válido del estado de aceleración y migra las instalaciones existentes.",
-				"pl": "Naprawia nieprawidłową rolę stanu przyspieszenia i migruje istniejące instalacje.",
-				"uk": "Виправляє недійсну роль стану прискорення та мігрує наявні інсталяції.",
-				"zh-cn": "修复加速度状态的无效角色，并迁移现有安装。"
 			}
 		},
 		"titleLang": {
