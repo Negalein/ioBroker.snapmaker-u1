@@ -105,6 +105,11 @@ Snapmaker und U1 sind Marken ihrer jeweiligen Inhaber. Dies ist ein unabhängige
 
 ## Änderungsprotokoll
 
+### 0.0.18 (2026-12-18)
+
+- Repository-Metadaten und Copyright-Hinweis in der README korrigiert.
+- Indirekte Abhängigkeiten für Entwicklung und CI aktualisiert.
+
 ### 0.0.17 (2026-12-16)
 
 - Schreibgeschützte Historie für bis zu zehn Moonraker-Drucke mit Ergebnis, Dauer und optionalem Vorschaubild.
