@@ -93,32 +93,6 @@
 				"pl": "Naprawia nieprawidłową rolę stanu przyspieszenia i migruje istniejące instalacje.",
 				"uk": "Виправляє недійсну роль стану прискорення та мігрує наявні інсталяції.",
 				"zh-cn": "修复加速度状态的无效角色，并迁移现有安装。"
-			},
-			"0.0.10": {
-				"en": "Restore the tested tag-to-npm-to-GitHub-release workflow and publish the corrected documentation package.",
-				"de": "Stellt den getesteten Ablauf Tag zu npm zu GitHub-Release wieder her und veröffentlicht das korrigierte Dokumentationspaket.",
-				"ru": "Восстановлен проверенный процесс: тег → npm → GitHub Release, опубликован исправленный пакет документации.",
-				"pt": "Restaura o fluxo testado tag → npm → GitHub Release e publica o pacote de documentação corrigido.",
-				"nl": "Herstelt de geteste workflow tag → npm → GitHub-release en publiceert het gecorrigeerde documentatiepakket.",
-				"fr": "Restaure le flux testé tag → npm → version GitHub et publie le paquet de documentation corrigé.",
-				"it": "Ripristina il flusso testato tag → npm → release GitHub e pubblica il pacchetto di documentazione corretto.",
-				"es": "Restaura el flujo probado etiqueta → npm → versión de GitHub y publica el paquete de documentación corregido.",
-				"pl": "Przywraca sprawdzony proces tag → npm → wydanie GitHub i publikuje poprawiony pakiet dokumentacji.",
-				"uk": "Відновлює перевірений процес тег → npm → реліз GitHub і публікує виправлений пакет документації.",
-				"zh-cn": "恢复经过验证的 标签 → npm → GitHub 发布流程，并发布修正后的文档包。"
-			},
-			"0.0.7": {
-				"en": "Publish the complete compiled adapter bundle for the ETA and diagnostic telemetry update.",
-				"de": "Veröffentlicht das vollständige kompilierte Adapterpaket für die ETA- und Diagnose-Telemetrie-Erweiterung.",
-				"ru": "Опубликован полный скомпилированный пакет адаптера для обновления ETA и диагностической телеметрии.",
-				"pt": "Publica o pacote completo do adaptador compilado para a atualização de ETA e telemetria de diagnóstico.",
-				"nl": "Publiceert het volledige gecompileerde adapterpakket voor de ETA- en diagnostische-telemetrie-update.",
-				"fr": "Publie le paquet d'adaptateur compilé complet pour la mise à jour de l'ETA et de la télémétrie de diagnostic.",
-				"it": "Pubblica il pacchetto completo dell'adattatore compilato per l'aggiornamento ETA e telemetria diagnostica.",
-				"es": "Publica el paquete completo del adaptador compilado para la actualización de ETA y telemetría de diagnóstico.",
-				"pl": "Publikuje pełny skompilowany pakiet adaptera dla aktualizacji ETA i telemetrii diagnostycznej.",
-				"uk": "Публікує повний скомпільований пакет адаптера для оновлення ETA та діагностичної телеметрії.",
-				"zh-cn": "发布包含预计完成时间和诊断遥测更新的完整编译适配器包。"
 			}
 		},
 		"titleLang": {
