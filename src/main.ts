@@ -26,6 +26,7 @@ import {
 import { getHelpResponse } from "./lib/help";
 import { printHistoryId, printHistoryIntervalMs, readPrintHistory } from "./lib/history";
 import { fanNames, setFanSpeed } from "./lib/fans";
+import { cavityLightObject, cavityLightSetId, controlCavityLight, readCavityLight } from "./lib/light";
 import { executeGcodeScript, getPrinterConfiguration, getPrinterInfo, getPrinterObjects } from "./lib/moonraker";
 import { calculatePrintEstimate } from "./lib/print-estimate";
 import {
@@ -71,6 +72,42 @@ interface ControlStateDefinition {
 }
 
 const controlStateDefinitions: readonly ControlStateDefinition[] = [
+	{
+		id: cavityLightSetId,
+		name: "Set chamber light",
+		type: "boolean",
+		role: "switch.light",
+		read: true,
+		write: true,
+		def: false,
+	},
+	{
+		id: "printer.light.on",
+		name: "Reported chamber light state",
+		type: "boolean",
+		role: "indicator",
+		read: true,
+		write: false,
+		def: false,
+	},
+	{
+		id: "printer.light.available",
+		name: "Chamber light available",
+		type: "boolean",
+		role: "indicator.reachable",
+		read: true,
+		write: false,
+		def: false,
+	},
+	{
+		id: "printer.light.lastError",
+		name: "Last chamber light error",
+		type: "string",
+		role: "text",
+		read: true,
+		write: false,
+		def: "",
+	},
 	{
 		id: "printer.motion.position.x",
 		name: "X position",
@@ -433,6 +470,9 @@ class SnapmakerU1 extends utils.Adapter {
 	private toolheadCapabilitiesUpdatedAt = 0;
 	private discoveredTelemetryObjects: string[] = [];
 	private discoveredTelemetryObjectsUpdatedAt = 0;
+	private lightDetected = false;
+	private lightGeneration = 0;
+	private lightCommandActive = false;
 	private printMetadata?: { filename: string; fetchedAt: number; metadata?: GcodeFileMetadata };
 	private previousPrintState?: string;
 	private latestPrintFilename?: string;
@@ -489,11 +529,21 @@ class SnapmakerU1 extends utils.Adapter {
 			const controlAction = getControlAction(relativeId);
 			const toolheadAction = getToolheadAction(relativeId);
 			const isExtrusionSetting = relativeId === extrusionDistanceId || relativeId === extrusionSpeedId;
-			if (!fanNames[relativeId] && !controlAction && !toolheadAction && !isExtrusionSetting) {
+			if (
+				!fanNames[relativeId] &&
+				!controlAction &&
+				!toolheadAction &&
+				!isExtrusionSetting &&
+				relativeId !== cavityLightSetId
+			) {
 				return;
 			}
 			this.commandQueue = this.commandQueue.then(async () => {
 				if (this.stopping) {
+					return;
+				}
+				if (relativeId === cavityLightSetId) {
+					await this.runLightCommand(state.val);
 					return;
 				}
 				if (controlAction) {
@@ -557,6 +607,7 @@ class SnapmakerU1 extends utils.Adapter {
 			"tools",
 			"bed",
 			"chamber",
+			"light",
 			"tools.tool0",
 			"tools.tool1",
 			"tools.tool2",
@@ -612,6 +663,8 @@ class SnapmakerU1 extends utils.Adapter {
 		});
 		await this.setStateAsync(printHistoryId, "", true);
 		await this.initializeControlStates();
+		await this.setStateAsync("printer.light.available", false, true);
+		await this.setStateAsync("printer.light.lastError", "", true);
 		await this.removeObsoleteAxisControls();
 
 		if (!this.config.host.trim()) {
@@ -652,6 +705,7 @@ class SnapmakerU1 extends utils.Adapter {
 			timeoutMs: this.getRequestTimeoutMs(),
 		});
 		this.discoveredTelemetryObjects = discoverTelemetryObjects(objects);
+		this.lightDetected = objects.includes(cavityLightObject);
 		this.discoveredTelemetryObjectsUpdatedAt = Date.now();
 	}
 
@@ -807,7 +861,7 @@ class SnapmakerU1 extends utils.Adapter {
 				// write-only ioBroker button contract.
 				await this.extendObjectAsync(definition.id, { common: { read: false, write: true } });
 			}
-			if (definition.write && !(await this.getStateAsync(definition.id))) {
+			if (definition.write && definition.id !== cavityLightSetId && !(await this.getStateAsync(definition.id))) {
 				await this.setStateAsync(definition.id, definition.def, true);
 			}
 		}
@@ -1156,6 +1210,65 @@ class SnapmakerU1 extends utils.Adapter {
 		this.previousPrintState = printState;
 	}
 
+	/** Updates the optional light only from a fresh, valid Klipper response. */
+	private async refreshCavityLight(ready: boolean): Promise<void> {
+		if (this.lightCommandActive) {
+			return;
+		}
+		const generation = this.lightGeneration;
+		if (!ready || !this.lightDetected || !supportsControl(this.config.firmware)) {
+			await this.setStateChangedAsync("printer.light.available", false, true);
+			return;
+		}
+		try {
+			const actual = await readCavityLight(this.config.host, this.config.port, this.getRequestTimeoutMs());
+			if (this.stopping || this.lightCommandActive || generation !== this.lightGeneration) {
+				return;
+			}
+			await this.setStateChangedAsync("printer.light.on", actual, true);
+			if (!this.stopping && !this.lightCommandActive && generation === this.lightGeneration) {
+				await this.setStateChangedAsync("printer.light.available", true, true);
+			}
+		} catch (error) {
+			if (!this.stopping && !this.lightCommandActive && generation === this.lightGeneration) {
+				await this.setStateChangedAsync("printer.light.available", false, true);
+				this.log.debug(`Cavity light status unavailable: ${String(error)}`);
+			}
+		}
+	}
+
+	/** Sends a serialized light request and acknowledges only a verified printer response. */
+	private async runLightCommand(value: unknown): Promise<void> {
+		const generation = ++this.lightGeneration;
+		this.lightCommandActive = true;
+		try {
+			await this.setStateChangedAsync("printer.light.lastError", "", true);
+			if (!supportsControl(this.config.firmware)) {
+				throw new Error("Chamber light control requires PAXX12 firmware mode");
+			}
+			const actual = await controlCavityLight(
+				{ host: this.config.host, port: this.config.port, timeoutMs: this.getRequestTimeoutMs() },
+				value,
+				() => !this.stopping && generation === this.lightGeneration,
+			);
+			if (this.stopping || generation !== this.lightGeneration) {
+				return;
+			}
+			await this.setStateChangedAsync("printer.light.on", actual, true);
+			await this.setStateAsync(cavityLightSetId, actual, true);
+			await this.setStateChangedAsync("printer.light.available", true, true);
+		} catch (error) {
+			if (!this.stopping && generation === this.lightGeneration) {
+				const message = error instanceof Error ? error.message : String(error);
+				await this.setStateChangedAsync("printer.light.available", false, true);
+				await this.setStateAsync("printer.light.lastError", message, true);
+				this.log.warn(`Chamber light command failed: ${message}`);
+			}
+		} finally {
+			this.lightCommandActive = false;
+		}
+	}
+
 	/** Maps polling or post-command Moonraker state into ioBroker states. */
 	private async updateStatusStates(status: Record<string, unknown>): Promise<void> {
 		this.spoolmanService?.request(status);
@@ -1218,6 +1331,8 @@ class SnapmakerU1 extends utils.Adapter {
 			try {
 				await this.refreshDiscoveredTelemetryObjects();
 			} catch (error) {
+				this.lightDetected = false;
+				this.discoveredTelemetryObjectsUpdatedAt = 0;
 				this.log.debug(`Fan and sensor discovery failed: ${String(error)}`);
 			}
 
@@ -1252,6 +1367,7 @@ class SnapmakerU1 extends utils.Adapter {
 			);
 			await this.setStateChangedAsync("printer.info.klippyState", printerInfo.state ?? "", true);
 			await this.setStateChangedAsync("printer.info.ready", printerInfo.state?.toLowerCase() === "ready", true);
+			await this.refreshCavityLight(printerInfo.state?.toLowerCase() === "ready");
 			await this.setStateChangedAsync("printer.info.lastError", "", true);
 			await this.setStateChangedAsync("printer.info.lastUpdate", Date.now(), true);
 			try {
@@ -1270,6 +1386,10 @@ class SnapmakerU1 extends utils.Adapter {
 				return;
 			}
 			this.historyGeneration++;
+			this.lightGeneration++;
+			this.lightDetected = false;
+			this.discoveredTelemetryObjectsUpdatedAt = 0;
+			await this.setStateChangedAsync("printer.light.available", false, true);
 			this.historyNextRefresh = 0;
 			await this.setPrinterConnection(false);
 			await this.setStateChangedAsync(printHistoryId, "", true);
@@ -1327,6 +1447,7 @@ class SnapmakerU1 extends utils.Adapter {
 	 */
 	private async onUnload(callback: () => void): Promise<void> {
 		this.stopping = true;
+		this.lightGeneration++;
 		try {
 			const spoolmanStopped = this.spoolmanService?.stop();
 			if (this.pollTimer) {
@@ -1337,6 +1458,7 @@ class SnapmakerU1 extends utils.Adapter {
 				spoolmanStopped,
 				this.setPrinterConnection(false, true),
 				this.setStateChangedAsync(printHistoryId, "", true),
+				this.setStateChangedAsync("printer.light.available", false, true),
 			]);
 		} catch (error) {
 			this.log.error(`Error during unloading: ${(error as Error).message}`);

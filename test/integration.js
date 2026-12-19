@@ -71,5 +71,74 @@ tests.integration(path.join(__dirname, ".."), {
 				}
 			});
 		});
+		suite("Chamber light", getHarness => {
+			it("controls only a detected chamber light and verifies the reported result", async function () {
+				this.timeout(30000);
+				const harness = getHarness();
+				const namespace = "snapmaker-u1.0";
+				let on = false;
+				let present = true;
+				const commands = [];
+				const server = createServer((request, response) => {
+					const endpoint = request.url?.split("?")[0];
+					response.setHeader("Content-Type", "application/json");
+					if (endpoint === "/printer/gcode/script") {
+						let body = "";
+						request.on("data", chunk => { body += chunk; });
+						request.on("end", () => {
+							const { script } = JSON.parse(body);
+							commands.push(script);
+							on = script.includes("WHITE=1");
+							response.end(JSON.stringify({ result: "ok" }));
+						});
+						return;
+					}
+					const results = {
+						"/printer/info": { state: "ready" },
+						"/printer/objects/list": { objects: present ? ["led cavity_led"] : [] },
+						"/printer/objects/query": { status: present ? { "led cavity_led": { color_data: [[0, 0, 0, on ? 1 : 0]] } } : {} },
+					};
+					response.end(JSON.stringify({ result: results[endpoint] ?? {} }));
+				});
+				server.listen(0, "127.0.0.1");
+				await once(server, "listening");
+				const read = id => harness.states.getStateAsync(`${namespace}.${id}`);
+				const waitFor = async (id, value) => {
+					const deadline = Date.now() + 10000;
+					let state;
+					do {
+						state = await read(id);
+						if (state?.val === value && state.ack) return;
+						await delay(100);
+					} while (Date.now() < deadline);
+					assert.fail(`${id} did not become ${JSON.stringify(value)}; last state: ${JSON.stringify(state)}`);
+				};
+				try {
+					await harness.changeAdapterConfig("snapmaker-u1", {
+						native: { host: "127.0.0.1", port: server.address().port, pollInterval: 5, firmware: "paxx12" },
+					});
+					await harness.startAdapterAndWait();
+					await waitFor("printer.light.available", true);
+					await waitFor("printer.light.on", false);
+					await harness.states.setStateAsync(`${namespace}.printer.light.set`, { val: true, ack: false });
+					await waitFor("printer.light.on", true);
+					await waitFor("printer.light.set", true);
+					assert.deepEqual(commands, ["SET_LED LED=cavity_led WHITE=1 SYNC=0"]);
+					await harness.states.setStateAsync(`${namespace}.printer.light.set`, { val: false, ack: false });
+					await waitFor("printer.light.on", false);
+					await waitFor("printer.light.set", false);
+					assert.deepEqual(commands, ["SET_LED LED=cavity_led WHITE=1 SYNC=0", "SET_LED LED=cavity_led WHITE=0 SYNC=0"]);
+					present = false;
+					await harness.states.setStateAsync(`${namespace}.printer.light.set`, { val: true, ack: false });
+					await waitFor("printer.light.available", false);
+					await waitFor("printer.light.lastError", "Cavity light is not available on this printer");
+					assert.equal(commands.length, 2);
+					assert.match((await read("printer.light.lastError")).val, /not available/);
+					await harness.stopAdapter();
+				} finally {
+					await new Promise(resolve => server.close(resolve));
+				}
+			});
+		});
 	},
 });

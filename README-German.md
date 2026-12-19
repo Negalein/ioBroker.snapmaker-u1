@@ -33,6 +33,10 @@ Mit **Kameras erkennen und auswählen** werden aktive Moonraker-Kameras ausgeles
 
 Die Deckellüfter werden über `printer.cover.circulation.speed` und `printer.cover.exhaust.speed` gesteuert. Einen Prozentwert 0–100 mit `ack=false` schreiben. Befehle sind serialisiert und ungültige Werte werden abgelehnt.
 
+## Druckraumbeleuchtung
+
+Wenn Klipper bereit ist und `led cavity_led` meldet, zeigt `printer.light.available` die Verfügbarkeit und `printer.light.on` den gemeldeten Weißkanal. Über `printer.light.set` kann mit einem booleschen Wert und `ack=false` ein- oder ausgeschaltet werden. Vor jedem Befehl prüft der Adapter Bereitschaft, vorhandenes Licht und Status; anschließend überprüft er die Rückmeldung. Fehler stehen unter `printer.light.lastError`. Die Funktion erfordert den PAXX12-Modus und muss am tatsächlichen Drucker praktisch getestet werden.
+
 ## PAXX12-Sicherheit
 
 Zum Aktivieren der Steuerung den **Firmware-Modus** auf **PAXX12-Firmware** setzen. `auto` und `original` lehnen bewusst alle Drucksteuerungsanfragen ab.
