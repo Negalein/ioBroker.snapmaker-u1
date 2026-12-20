@@ -35,7 +35,7 @@ Die Deckellüfter werden über `printer.cover.circulation.speed` und `printer.co
 
 ## Druckraumbeleuchtung
 
-Wenn Klipper bereit ist und `led cavity_led` meldet, zeigt `printer.light.available` die Verfügbarkeit und `printer.light.on` den gemeldeten Weißkanal. Über `printer.light.set` kann mit einem booleschen Wert und `ack=false` ein- oder ausgeschaltet werden. Vor jedem Befehl prüft der Adapter Bereitschaft, vorhandenes Licht und Status; anschließend überprüft er die Rückmeldung. Fehler stehen unter `printer.light.lastError`. Die Funktion erfordert den PAXX12-Modus und muss am tatsächlichen Drucker praktisch getestet werden.
+Wenn Klipper bereit ist und `led cavity_led` meldet, zeigt `printer.light.available` die Verfügbarkeit und `printer.light.on` den gemeldeten Weißkanal. Über `printer.light.set` kann mit einem booleschen Wert und `ack=false` ein- oder ausgeschaltet werden. Vor jedem Befehl prüft der Adapter Bereitschaft, vorhandenes Licht und Status; anschließend überprüft er die Rückmeldung. Fehler stehen unter `printer.light.lastError`. Die Funktion erfordert den PAXX12-Modus. Ein- und Ausschalten sowie die Statusrückmeldung wurden an einem PAXX12-Snapmaker U1 über VIS 1 und VIS 2 praktisch geprüft.
 
 ## PAXX12-Sicherheit
 
@@ -108,6 +108,10 @@ Ein veröffentlichter GitHub-Release ist nur gültig, wenn sein Tag zur Version 
 Snapmaker und U1 sind Marken ihrer jeweiligen Inhaber. Dies ist ein unabhängiges Community-Projekt und weder mit Snapmaker verbunden noch von Snapmaker unterstützt.
 
 ## Änderungsprotokoll
+
+### 0.0.19 (2026-12-20)
+
+- Erkannte Druckraumbeleuchtung anzeigen und ein- oder ausschalten (PAXX12).
 
 ### 0.0.18 (2026-12-18)
 

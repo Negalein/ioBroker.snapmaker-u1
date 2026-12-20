@@ -46,7 +46,7 @@ The monitoring states are read-only. The two fan speed states, the detected cham
 
 ### Chamber light (PAXX12 and detected cavity LED)
 
-When Klipper is ready and reports `led cavity_led`, `printer.light.available` is true and `printer.light.on` reflects its reported white channel. Write a boolean with `ack=false` to `printer.light.set` to request on or off. Each request checks printer readiness, detects the exact LED and reads its current state, sends a fixed `SET_LED` command, then verifies the reported result. Failed or unconfirmed requests appear in `printer.light.lastError`; an unavailable status never implies the light is off. Commands are rejected unless PAXX12 mode is selected. This feature requires a live test on the target printer.
+When Klipper is ready and reports `led cavity_led`, `printer.light.available` is true and `printer.light.on` reflects its reported white channel. Write a boolean with `ack=false` to `printer.light.set` to request on or off. Each request checks printer readiness, detects the exact LED and reads its current state, sends a fixed `SET_LED` command, then verifies the reported result. Failed or unconfirmed requests appear in `printer.light.lastError`; an unavailable status never implies the light is off. Commands are rejected unless PAXX12 mode is selected. On/off requests and printer-reported status were tested on one PAXX12 Snapmaker U1 via VIS 1 and VIS 2.
 
 ### Print-job control (PAXX12 only)
 
@@ -143,6 +143,8 @@ The repository was generated with the official [ioBroker adapter generator](http
 ## Changelog
 
 ### **WORK IN PROGRESS**
+
+### 0.0.19 (2026-12-20)
 
 - Add capability-gated chamber light status and on/off control.
 

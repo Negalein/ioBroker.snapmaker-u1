@@ -1,8 +1,21 @@
 {
 	"common": {
 		"name": "snapmaker-u1",
-		"version": "0.0.18",
+		"version": "0.0.19",
 		"news": {
+			"0.0.19": {
+				"en": "Add detected PAXX12 chamber light status and on/off control.",
+				"de": "Erkannte PAXX12-Druckraumbeleuchtung anzeigen und ein- oder ausschalten.",
+				"ru": "Добавлены состояние и включение освещения камеры PAXX12 при обнаружении.",
+				"pt": "Adiciona estado e controlo da luz da câmara PAXX12 detetada.",
+				"nl": "Voegt status en aan-uitbediening toe voor gedetecteerde PAXX12-kamerverlichting.",
+				"fr": "Ajoute l’état et la commande de la lumière de chambre PAXX12 détectée.",
+				"it": "Aggiunti stato e controllo della luce della camera PAXX12 rilevata.",
+				"es": "Añade estado y control de la luz de cámara PAXX12 detectada.",
+				"pl": "Dodano stan i sterowanie wykrytym oświetleniem komory PAXX12.",
+				"uk": "Додано стан і керування виявленим освітленням камери PAXX12.",
+				"zh-cn": "新增对检测到的 PAXX12 腔室灯的状态显示和开关控制。"
+			},
 			"0.0.18": {
 				"en": "Improve repository metadata and maintenance.",
 				"de": "Verbessert Repository-Metadaten und Wartung.",
