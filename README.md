@@ -37,12 +37,16 @@ Read-only status polling has been verified on PAXX12 `2.0.0-paxx12-24`:
 - `printer.chamber.temperature`: chamber temperature.
 - `printer.fans.*` and `printer.sensors.*`: dynamically discovered, read-only fan/RPM and temperature telemetry. Existing named cover-fan states remain unchanged.
 
-The monitoring states are read-only. The two fan speed states and the guarded PAXX12 control states described below are writable. Missing or invalid values are skipped. The owner has tested version 0.0.2 in ioBroker, including live printer data, cameras, AFC/Spoolman metadata and reconnection after power-off. Original firmware compatibility remains unverified.
+The monitoring states are read-only. The two fan speed states, the detected chamber-light command and the guarded PAXX12 control states described below are writable. Missing or invalid values are skipped. The owner has tested version 0.0.2 in ioBroker, including live printer data, cameras, AFC/Spoolman metadata and reconnection after power-off. Original firmware compatibility remains unverified.
 
 - Connects locally to Moonraker at a configurable host and port (default: `7125`).
 - Publishes `info.connection`, printer hostname, Klipper software version, status, and the last successful update. The existing state ID `printer.info.firmware` is retained.
 - Supports the original firmware and PAXX12 as selectable configuration modes; protocol-specific features will follow after validation against real devices.
 - Reads AFC and Spoolman metadata through Moonraker. Direct Spoolman inventory access is not implemented.
+
+### Chamber light (PAXX12 and detected cavity LED)
+
+When Klipper is ready and reports `led cavity_led`, `printer.light.available` is true and `printer.light.on` reflects its reported white channel. Write a boolean with `ack=false` to `printer.light.set` to request on or off. Each request checks printer readiness, detects the exact LED and reads its current state, sends a fixed `SET_LED` command, then verifies the reported result. Failed or unconfirmed requests appear in `printer.light.lastError`; an unavailable status never implies the light is off. Commands are rejected unless PAXX12 mode is selected. On/off requests and printer-reported status were tested on one PAXX12 Snapmaker U1 via VIS 1 and VIS 2.
 
 ### Print-job control (PAXX12 only)
 
@@ -137,6 +141,12 @@ npm run build
 The repository was generated with the official [ioBroker adapter generator](https://github.com/ioBroker/create-adapter).
 
 ## Changelog
+
+### **WORK IN PROGRESS**
+
+### 0.0.19 (2026-12-20)
+
+- Add capability-gated chamber light status and on/off control.
 
 ### 0.0.18 (2026-12-18)
 

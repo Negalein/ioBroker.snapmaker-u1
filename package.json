@@ -1,6 +1,6 @@
 {
   "name": "iobroker.snapmaker-u1",
-  "version": "0.0.18",
+  "version": "0.0.19",
   "description": "Integrates Snapmaker U1 3D printers via Moonraker.",
   "author": {
     "name": "Negalein",
@@ -52,6 +52,7 @@
     "build/",
     "www/",
     "io-package.json",
+    "README-German.md",
     "LICENSE"
   ],
   "scripts": {
