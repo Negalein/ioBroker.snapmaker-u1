@@ -8,8 +8,8 @@ const { tests } = require("@iobroker/testing");
 tests.integration(path.join(__dirname, ".."), {
 	defineAdditionalTests({ suite }) {
 		suite("Printer reachability", getHarness => {
-			it("tracks failed checks and recovery independently of Klipper readiness", async function () {
-				this.timeout(30_000);
+			it("clears offline telemetry, preserves controls and history, and restores fresh values", async function () {
+				this.timeout(60_000);
 				const harness = getHarness();
 				const namespace = "snapmaker-u1.0";
 				let reachable = false;
@@ -21,8 +21,15 @@ tests.integration(path.join(__dirname, ".."), {
 					}
 					const results = {
 						"/printer/info": { state: "startup" },
-						"/printer/objects/list": { objects: [] },
-						"/printer/objects/query": { status: {} },
+						"/printer/objects/list": { objects: ["temperature_sensor aux"] },
+						"/printer/objects/query": { status: {
+							heater_bed: { temperature: 30, target: 60 },
+							extruder: { temperature: 31, target: 0 },
+							"temperature_sensor cavity": { temperature: 32 },
+							"temperature_sensor aux": { temperature: 40 },
+							print_stats: { state: "standby", filename: "part.gcode", info: { current_layer: 76, total_layer: 100 } },
+							toolhead: { position: [1, 2, 8.75] },
+						} },
 					};
 					response.setHeader("Content-Type", "application/json");
 					response.end(JSON.stringify({ result: results[endpoint] ?? {} }));
@@ -51,21 +58,42 @@ tests.integration(path.join(__dirname, ".."), {
 					await harness.startAdapterAndWait();
 					await waitFor("printer.info.unreachable", true);
 					assert.equal((await read("info.connection")).val, false);
+					await waitFor("printer.bed.temperature", null);
+					assert.equal((await read("printer.bed.temperature")).q, 0x42);
 
 					reachable = true;
 					await waitFor("printer.info.unreachable", false);
 					await waitFor("printer.info.ready", false);
 					assert.equal((await read("info.connection")).val, true);
+					for (const [id, value] of [["printer.bed.temperature", 30], ["printer.chamber.temperature", 32],
+						["printer.tools.tool0.temperature", 31], ["printer.job.layer.current", 76],
+						["printer.motion.position.z", 8.75], ["printer.sensors.temperature_sensor_aux.temperature", 40]]) {
+						await waitFor(id, value);
+					}
+					assert.equal((await read("printer.bed.temperature")).q, 0);
+					await harness.states.setStateAsync(`${namespace}.printer.control.extrusion.distance`, { val: 2.5, ack: true });
+					await harness.states.setStateAsync(`${namespace}.printer.job.lastCompletedFile`, { val: "previous.gcode", ack: true });
 
 					reachable = false;
 					await waitFor("printer.info.unreachable", true);
 					assert.equal((await read("info.connection")).val, false);
+					for (const id of ["printer.bed.temperature", "printer.chamber.temperature", "printer.tools.tool0.temperature",
+						"printer.job.layer.current", "printer.motion.position.z", "printer.sensors.temperature_sensor_aux.temperature"]) {
+						await waitFor(id, null);
+						assert.equal((await read(id)).q, 0x42);
+					}
+					assert.equal((await read("printer.control.extrusion.distance")).val, 2.5);
+					assert.equal((await read("printer.job.lastCompletedFile")).val, "previous.gcode");
 
 					reachable = true;
 					await waitFor("printer.info.unreachable", false);
+					await waitFor("printer.bed.temperature", 30);
+					assert.equal((await read("printer.bed.temperature")).q, 0);
 					await harness.stopAdapter();
 					assert.equal((await read("printer.info.unreachable")).val, true);
 					assert.equal((await read("info.connection")).val, false);
+					await waitFor("printer.bed.temperature", null);
+					assert.equal((await read("printer.bed.temperature")).q, 0x42);
 				} finally {
 					await new Promise(resolve => server.close(resolve));
 				}

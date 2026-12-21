@@ -45,6 +45,7 @@ const help_1 = require("./lib/help");
 const history_1 = require("./lib/history");
 const fans_1 = require("./lib/fans");
 const light_1 = require("./lib/light");
+const offline_1 = require("./lib/offline");
 const moonraker_1 = require("./lib/moonraker");
 const print_estimate_1 = require("./lib/print-estimate");
 const status_1 = require("./lib/status");
@@ -452,6 +453,8 @@ class SnapmakerU1 extends utils.Adapter {
     lightDetected = false;
     lightGeneration = 0;
     lightCommandActive = false;
+    telemetryInvalidated = false;
+    telemetryStatesReady = false;
     printMetadata;
     previousPrintState;
     latestPrintFilename;
@@ -630,6 +633,8 @@ class SnapmakerU1 extends utils.Adapter {
         });
         await this.setStateAsync(history_1.printHistoryId, "", true);
         await this.initializeControlStates();
+        this.telemetryStatesReady = true;
+        await this.invalidateLiveTelemetry();
         await this.setStateAsync("printer.light.available", false, true);
         await this.setStateAsync("printer.light.lastError", "", true);
         await this.removeObsoleteAxisControls();
@@ -1178,6 +1183,21 @@ class SnapmakerU1 extends utils.Adapter {
             this.historyInFlight = false;
         }
     }
+    /** Marks read-only live values unavailable without changing writable settings or historical data. */
+    async invalidateLiveTelemetry() {
+        if (!this.telemetryStatesReady || this.telemetryInvalidated) {
+            return;
+        }
+        try {
+            const states = await Promise.all(["printer.fans.*", "printer.sensors.*", "printer.job.previewUrl"].map(pattern => this.getStatesAsync(pattern)));
+            const ids = (0, offline_1.offlineTelemetryIds)(this.namespace, states.flatMap(group => Object.keys(group ?? {})));
+            await Promise.all(ids.map(id => this.setStateChangedAsync(id, { val: null, ack: true, q: 0x42 })));
+            this.telemetryInvalidated = true;
+        }
+        catch (error) {
+            this.log.warn(`Could not mark all offline printer values unavailable: ${String(error)}`);
+        }
+    }
     /** Retrieves printer metadata and schedules the next request. */
     async pollPrinter() {
         try {
@@ -1195,6 +1215,7 @@ class SnapmakerU1 extends utils.Adapter {
                 this.log.debug(`Fan and sensor discovery failed: ${String(error)}`);
             }
             const status = await (0, status_1.readStatus)(this.config.host, this.config.port, this.getRequestTimeoutMs(), this.config.spoolmanEnabled, this.config.spoolmanEnabled || (0, control_1.supportsControl)(this.config.firmware), this.discoveredTelemetryObjects);
+            this.telemetryInvalidated = false;
             if (this.stopping) {
                 return;
             }
@@ -1242,6 +1263,7 @@ class SnapmakerU1 extends utils.Adapter {
             await this.setStateChangedAsync("printer.light.available", false, true);
             this.historyNextRefresh = 0;
             await this.setPrinterConnection(false);
+            await this.invalidateLiveTelemetry();
             await this.setStateChangedAsync(history_1.printHistoryId, "", true);
             const message = `Could not reach Moonraker: ${error instanceof Error ? error.message : String(error)}`;
             await this.spoolmanService?.disconnect(message);
@@ -1306,6 +1328,7 @@ class SnapmakerU1 extends utils.Adapter {
             await Promise.all([
                 spoolmanStopped,
                 this.setPrinterConnection(false, true),
+                this.invalidateLiveTelemetry(),
                 this.setStateChangedAsync(history_1.printHistoryId, "", true),
                 this.setStateChangedAsync("printer.light.available", false, true),
             ]);

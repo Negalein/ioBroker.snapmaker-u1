@@ -37,6 +37,8 @@ Read-only status polling has been verified on PAXX12 `2.0.0-paxx12-24`:
 - `printer.chamber.temperature`: chamber temperature.
 - `printer.fans.*` and `printer.sensors.*`: dynamically discovered, read-only fan/RPM and temperature telemetry. Existing named cover-fan states remain unchanged.
 
+When the printer is offline, read-only live telemetry is set to `null` with ioBroker quality `0x42` (device not connected); fresh readings restore the values after reconnection. Historical data and writable controls, including the two combined fan speed control states, are retained. Scripts consuming live states must handle `null`.
+
 The monitoring states are read-only. The two fan speed states, the detected chamber-light command and the guarded PAXX12 control states described below are writable. Missing or invalid values are skipped. The owner has tested version 0.0.2 in ioBroker, including live printer data, cameras, AFC/Spoolman metadata and reconnection after power-off. Original firmware compatibility remains unverified.
 
 - Connects locally to Moonraker at a configurable host and port (default: `7125`).

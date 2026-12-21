@@ -107,6 +107,8 @@ Ein veröffentlichter GitHub-Release ist nur gültig, wenn sein Tag zur Version 
 
 Snapmaker und U1 sind Marken ihrer jeweiligen Inhaber. Dies ist ein unabhängiges Community-Projekt und weder mit Snapmaker verbunden noch von Snapmaker unterstützt.
 
+Bei fehlender Druckerverbindung werden schreibgeschützte Live-Messwerte auf `null` mit ioBroker-Qualität `0x42` (Gerät nicht verbunden) gesetzt. Nach Wiederverbindung erscheinen neue Messwerte. Historische Daten und schreibbare Steuerungen einschließlich der beiden kombinierten Lüftergeschwindigkeits-Datenpunkte bleiben erhalten. Skripte müssen bei Live-Werten `null` berücksichtigen.
+
 ## Änderungsprotokoll
 
 ### 0.0.19 (2026-12-20)
