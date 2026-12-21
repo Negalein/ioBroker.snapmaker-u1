@@ -1,8 +1,21 @@
 {
 	"common": {
 		"name": "snapmaker-u1",
-		"version": "0.0.19",
+		"version": "0.0.20",
 		"news": {
+			"0.0.20": {
+				"en": "Mark printer telemetry unavailable when the printer disconnects.",
+				"de": "Druckermesswerte bei Verbindungsverlust als nicht verfügbar markieren.",
+				"ru": "При потере связи показания принтера помечаются как недоступные.",
+				"pt": "Marca as medições da impressora como indisponíveis quando a ligação falha.",
+				"nl": "Markeert printermetingen als niet beschikbaar wanneer de verbinding wegvalt.",
+				"fr": "Marque les mesures de l’imprimante comme indisponibles en cas de déconnexion.",
+				"it": "Contrassegna le misurazioni della stampante come non disponibili alla disconnessione.",
+				"es": "Marca las mediciones de la impresora como no disponibles al desconectarse.",
+				"pl": "Oznacza odczyty drukarki jako niedostępne po utracie połączenia.",
+				"uk": "Позначає показники принтера недоступними при втраті з’єднання.",
+				"zh-cn": "打印机断开连接时将遥测数据标记为不可用。"
+			},
 			"0.0.19": {
 				"en": "Add detected PAXX12 chamber light status and on/off control.",
 				"de": "Erkannte PAXX12-Druckraumbeleuchtung anzeigen und ein- oder ausschalten.",
