@@ -111,6 +111,10 @@ Bei fehlender Druckerverbindung werden schreibgeschützte Live-Messwerte auf `nu
 
 ## Änderungsprotokoll
 
+### 0.0.20 (2026-12-21)
+
+- Live-Messwerte bei Verbindungsverlust als nicht verfügbar markieren und nach Wiederverbindung aktualisieren.
+
 ### 0.0.19 (2026-12-20)
 
 - Erkannte Druckraumbeleuchtung anzeigen und ein- oder ausschalten (PAXX12).

@@ -146,6 +146,10 @@ The repository was generated with the official [ioBroker adapter generator](http
 
 ### **WORK IN PROGRESS**
 
+### 0.0.20 (2026-12-21)
+
+- Mark live printer telemetry unavailable when the printer disconnects and restore fresh readings on reconnection.
+
 ### 0.0.19 (2026-12-20)
 
 - Add capability-gated chamber light status and on/off control.
