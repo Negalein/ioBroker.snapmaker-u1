@@ -93,32 +93,6 @@
 				"pl": "Dodaje natywne monitorowanie czterech slotów Spoolman i konfigurowalne powiadomienia Telegram, poprawia nazwy kamer i stan połączenia oraz używa stanów adaptera w VIS.",
 				"uk": "Додано вбудований моніторинг чотирьох слотів Spoolman і налаштовувані попередження Telegram, виправлено назви камер і стан з’єднання; VIS використовує стани адаптера.",
 				"zh-cn": "新增四个料槽的原生 Spoolman 监控和可配置的 Telegram 警告，修复摄像头名称和连接状态，并在 VIS 中使用适配器状态。"
-			},
-			"0.0.13": {
-				"en": "Align state roles with the ioBroker role model and add an optional help message for AI agents and script authors.",
-				"de": "Gleicht die State-Rollen an das ioBroker-Rollenmodell an und ergänzt eine optionale Help-Nachricht für KI-Agenten und Skriptautoren.",
-				"ru": "Приводит роли состояний в соответствие с моделью ролей ioBroker и добавляет необязательное сообщение help для ИИ-агентов и авторов скриптов.",
-				"pt": "Alinha as funções dos estados ao modelo de funções do ioBroker e adiciona uma mensagem de ajuda opcional para agentes de IA e autores de scripts.",
-				"nl": "Brengt statusrollen in lijn met het rollenmodel van ioBroker en voegt een optioneel helpbericht toe voor AI-agenten en scriptauteurs.",
-				"fr": "Aligne les rôles des états sur le modèle de rôles ioBroker et ajoute un message d’aide facultatif pour les agents d’IA et les auteurs de scripts.",
-				"it": "Allinea i ruoli degli stati al modello di ruoli di ioBroker e aggiunge un messaggio di aiuto facoltativo per agenti IA e autori di script.",
-				"es": "Alinea los roles de los estados con el modelo de roles de ioBroker y añade un mensaje de ayuda opcional para agentes de IA y autores de scripts.",
-				"pl": "Dostosowuje role stanów do modelu ról ioBroker i dodaje opcjonalną wiadomość pomocy dla agentów AI oraz autorów skryptów.",
-				"uk": "Узгоджує ролі станів із моделлю ролей ioBroker і додає необов’язкове повідомлення довідки для ШІ-агентів та авторів скриптів.",
-				"zh-cn": "使状态角色与 ioBroker 角色模型保持一致，并为 AI 代理和脚本作者添加可选的帮助消息。"
-			},
-			"0.0.12": {
-				"en": "Use the official ioBroker release workflow and retain the seven newest published release notes.",
-				"de": "Nutzt den offiziellen ioBroker-Release-Workflow und behält die sieben neuesten veröffentlichten Release-Hinweise.",
-				"ru": "Используется официальный процесс выпуска ioBroker; сохранены семь последних опубликованных заметок о выпусках.",
-				"pt": "Usa o fluxo de lançamento oficial do ioBroker e mantém as sete notas de versão publicadas mais recentes.",
-				"nl": "Gebruikt de officiële ioBroker-releaseworkflow en behoudt de zeven nieuwste gepubliceerde releaseopmerkingen.",
-				"fr": "Utilise le flux de publication officiel d’ioBroker et conserve les sept notes de version publiées les plus récentes.",
-				"it": "Utilizza il flusso di rilascio ufficiale di ioBroker e conserva le sette note di rilascio pubblicate più recenti.",
-				"es": "Usa el flujo de lanzamiento oficial de ioBroker y conserva las siete notas de versión publicadas más recientes.",
-				"pl": "Używa oficjalnego procesu wydawniczego ioBroker i zachowuje siedem najnowszych opublikowanych informacji o wydaniu.",
-				"uk": "Використовує офіційний процес випуску ioBroker і зберігає сім найновіших опублікованих приміток до випуску.",
-				"zh-cn": "使用官方 ioBroker 发布工作流，并保留最近七个已发布版本的发行说明。"
 			}
 		},
 		"titleLang": {

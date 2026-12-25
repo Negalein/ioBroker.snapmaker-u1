@@ -1,5 +1,13 @@
 # Older changelog entries
 
+### 0.0.13 (2026-11-20)
+
+- Align state roles with the ioBroker role model and add an optional help message for AI agents and script authors.
+
+### 0.0.12 (2026-11-15)
+
+- Use the official ioBroker release workflow and retain the seven newest published release notes.
+
 ### 0.0.7 (2026-11-15)
 
 - (Negalein) Publish the complete compiled adapter bundle for the ETA and diagnostic telemetry update.
