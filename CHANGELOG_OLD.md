@@ -1,5 +1,9 @@
 # Older changelog entries
 
+### 0.0.14 (2026-11-24)
+
+- Add native four-lane Spoolman monitoring and configurable Telegram warnings, fix camera labels and connection health, and use native adapter states for VIS.
+
 ### 0.0.13 (2026-11-20)
 
 - Align state roles with the ioBroker role model and add an optional help message for AI agents and script authors.
