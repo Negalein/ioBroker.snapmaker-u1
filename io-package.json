@@ -1,8 +1,21 @@
 {
 	"common": {
 		"name": "snapmaker-u1",
-		"version": "0.0.21",
+		"version": "0.0.22",
 		"news": {
+			"0.0.22": {
+				"en": "Expose Moonraker’s existing temperature cache for the VIS widgets.",
+				"de": "Vorhandenen Moonraker-Temperaturspeicher für die VIS-Widgets bereitstellen.",
+				"ru": "Предоставлен существующий кэш температур Moonraker для виджетов VIS.",
+				"pt": "Disponibiliza a memória de temperatura do Moonraker para os widgets VIS.",
+				"nl": "Stelt de bestaande temperatuurcache van Moonraker beschikbaar voor VIS-widgets.",
+				"fr": "Expose le cache de température existant de Moonraker aux widgets VIS.",
+				"it": "Rende disponibile la cache delle temperature di Moonraker ai widget VIS.",
+				"es": "Ofrece la caché de temperatura existente de Moonraker a los widgets VIS.",
+				"pl": "Udostępnia istniejącą pamięć temperatur Moonraker widżetom VIS.",
+				"uk": "Надає віджетам VIS наявний температурний кеш Moonraker.",
+				"zh-cn": "向 VIS 小组件提供 Moonraker 现有的温度缓存。"
+			},
 			"0.0.21": {
 				"en": "Keep only the seven most recent release notes in adapter metadata.",
 				"de": "Nur die sieben neuesten Änderungseinträge in den Adapter-Metadaten behalten.",
@@ -80,19 +93,6 @@
 				"pl": "Bezpieczeństwo: usunięto ręczne ruchy X/Y/Z i bazowanie osi (Home All).",
 				"uk": "Безпека: вилучено ручний рух X/Y/Z і повернення осей до початкового положення (Home All).",
 				"zh-cn": "安全：已移除手动 X/Y/Z 移动和归零（Home All）。"
-			},
-			"0.0.15": {
-				"en": "Add a read-only printer unreachable indicator for ioBroker type detection without changing existing states.",
-				"de": "Ergänzt einen schreibgeschützten Datenpunkt zur Nichterreichbarkeit des Druckers für die ioBroker-Geräteerkennung. Bestehende Datenpunkte bleiben unverändert.",
-				"ru": "Добавлен индикатор недоступности принтера только для чтения для распознавания устройств ioBroker. Существующие состояния не изменены.",
-				"pt": "Adiciona um indicador de impressora inacessível, apenas para leitura, para a deteção de dispositivos do ioBroker. Os estados existentes não mudam.",
-				"nl": "Voegt een alleen-lezen-indicator toe voor een onbereikbare printer in de ioBroker-apparaatdetectie. Bestaande statussen blijven ongewijzigd.",
-				"fr": "Ajoute un indicateur en lecture seule signalant une imprimante inaccessible pour la détection des appareils ioBroker. Les états existants restent inchangés.",
-				"it": "Aggiunge un indicatore di stampante non raggiungibile in sola lettura per il rilevamento dei dispositivi ioBroker. Gli stati esistenti non cambiano.",
-				"es": "Añade un indicador de impresora inaccesible de solo lectura para la detección de dispositivos de ioBroker. Los estados existentes no cambian.",
-				"pl": "Dodaje tylko do odczytu wskaźnik niedostępności drukarki na potrzeby wykrywania urządzeń w ioBroker. Istniejące stany pozostają bez zmian.",
-				"uk": "Додано індикатор недоступності принтера лише для читання для розпізнавання пристроїв ioBroker. Наявні стани не змінено.",
-				"zh-cn": "新增用于 ioBroker 设备识别的只读打印机不可达指示状态，现有状态保持不变。"
 			}
 		},
 		"titleLang": {

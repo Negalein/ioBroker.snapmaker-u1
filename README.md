@@ -150,6 +150,10 @@ The repository was generated with the official [ioBroker adapter generator](http
 
 ### **WORK IN PROGRESS**
 
+### 0.0.22 (2026-12-28)
+
+- Expose Moonraker’s existing temperature cache for the VIS widgets.
+
 ### 0.0.21 (2026-12-25)
 
 - Keep only the seven most recent release notes in adapter metadata.

@@ -115,6 +115,10 @@ Bei fehlender Druckerverbindung werden schreibgeschützte Live-Messwerte auf `nu
 
 ## Änderungsprotokoll
 
+### 0.0.22 (2026-12-28)
+
+- Vorhandenen Moonraker-Temperaturspeicher für die VIS-Widgets bereitstellen.
+
 ### 0.0.21 (2026-12-25)
 
 - Die sieben neuesten Änderungseinträge in den Adapter-Metadaten beibehalten.
