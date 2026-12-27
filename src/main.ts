@@ -25,6 +25,7 @@ import {
 } from "./lib/media";
 import { getHelpResponse } from "./lib/help";
 import { printHistoryId, printHistoryIntervalMs, readPrintHistory } from "./lib/history";
+import { readTemperatureCache, temperatureCacheId, temperatureCacheIntervalMs } from "./lib/temperature-cache";
 import { fanNames, setFanSpeed } from "./lib/fans";
 import { cavityLightObject, cavityLightSetId, controlCavityLight, readCavityLight } from "./lib/light";
 import { offlineTelemetryIds } from "./lib/offline";
@@ -464,6 +465,10 @@ class SnapmakerU1 extends utils.Adapter {
 	private historyInFlight = false;
 	private historyNextRefresh = 0;
 	private historyGeneration = 0;
+	private temperatureCacheInFlight = false;
+	private temperatureCacheNextRefresh = 0;
+	private temperatureCacheTimer?: ioBroker.Timeout;
+	private temperatureCacheActive = false;
 	private connectionFailed = false;
 	private commandQueue: Promise<void> = Promise.resolve();
 	private readonly initializedMediaRoles = new Set<string>();
@@ -665,6 +670,19 @@ class SnapmakerU1 extends utils.Adapter {
 			native: {},
 		});
 		await this.setStateAsync(printHistoryId, "", true);
+		await this.setObjectNotExistsAsync(temperatureCacheId, {
+			type: "state",
+			common: {
+				name: "Moonraker temperature cache",
+				type: "string",
+				role: "json",
+				read: true,
+				write: false,
+				def: "",
+			},
+			native: {},
+		});
+		await this.setStateAsync(temperatureCacheId, "", true);
 		await this.initializeControlStates();
 		this.telemetryStatesReady = true;
 		await this.invalidateLiveTelemetry();
@@ -1325,6 +1343,38 @@ class SnapmakerU1 extends utils.Adapter {
 		}
 	}
 
+	/** Publishes a bounded snapshot of Moonraker's existing in-memory temperature cache. */
+	private async updateTemperatureCache(): Promise<void> {
+		if (this.stopping || this.temperatureCacheInFlight || Date.now() < this.temperatureCacheNextRefresh) {
+			return;
+		}
+		this.temperatureCacheInFlight = true;
+		this.temperatureCacheNextRefresh = Date.now() + temperatureCacheIntervalMs;
+		const generation = this.historyGeneration;
+		try {
+			const cache = await readTemperatureCache(this.config.host, this.config.port, this.getRequestTimeoutMs());
+			if (!this.stopping && generation === this.historyGeneration) {
+				await this.setStateChangedAsync(temperatureCacheId, JSON.stringify(cache), true);
+			}
+		} catch (error) {
+			if (!this.stopping && generation === this.historyGeneration) {
+				this.log.debug(`Optional temperature cache unavailable: ${String(error)}`);
+				await this.setStateChangedAsync(temperatureCacheId, "", true).catch(() => undefined);
+			}
+		} finally {
+			this.temperatureCacheInFlight = false;
+			if (this.temperatureCacheActive && !this.stopping && !this.temperatureCacheTimer) {
+				this.temperatureCacheTimer = this.setTimeout(
+					() => {
+						this.temperatureCacheTimer = undefined;
+						void this.updateTemperatureCache();
+					},
+					Math.max(100, this.temperatureCacheNextRefresh - Date.now()),
+				);
+			}
+		}
+	}
+
 	/** Marks read-only live values unavailable without changing writable settings or historical data. */
 	private async invalidateLiveTelemetry(): Promise<void> {
 		if (!this.telemetryStatesReady || this.telemetryInvalidated) {
@@ -1386,6 +1436,8 @@ class SnapmakerU1 extends utils.Adapter {
 			}
 			await this.setPrinterConnection(true);
 			void this.updatePrintHistory();
+			this.temperatureCacheActive = true;
+			void this.updateTemperatureCache();
 			await this.setStateChangedAsync("printer.info.hostname", printerInfo.hostname ?? "", true);
 			await this.setStateChangedAsync("printer.info.firmware", printerInfo.softwareVersion ?? "", true);
 			await this.setStateChangedAsync(
@@ -1419,9 +1471,16 @@ class SnapmakerU1 extends utils.Adapter {
 			this.discoveredTelemetryObjectsUpdatedAt = 0;
 			await this.setStateChangedAsync("printer.light.available", false, true);
 			this.historyNextRefresh = 0;
+			this.temperatureCacheNextRefresh = 0;
+			this.temperatureCacheActive = false;
+			if (this.temperatureCacheTimer) {
+				this.clearTimeout(this.temperatureCacheTimer);
+				this.temperatureCacheTimer = undefined;
+			}
 			await this.setPrinterConnection(false);
 			await this.invalidateLiveTelemetry();
 			await this.setStateChangedAsync(printHistoryId, "", true);
+			await this.setStateChangedAsync(temperatureCacheId, "", true);
 			const message = `Could not reach Moonraker: ${error instanceof Error ? error.message : String(error)}`;
 			await this.spoolmanService?.disconnect(message);
 			await this.setStateChangedAsync("printer.info.ready", false, true);
@@ -1477,6 +1536,10 @@ class SnapmakerU1 extends utils.Adapter {
 	private async onUnload(callback: () => void): Promise<void> {
 		this.stopping = true;
 		this.lightGeneration++;
+		if (this.temperatureCacheTimer) {
+			this.clearTimeout(this.temperatureCacheTimer);
+			this.temperatureCacheTimer = undefined;
+		}
 		try {
 			const spoolmanStopped = this.spoolmanService?.stop();
 			if (this.pollTimer) {
@@ -1488,6 +1551,7 @@ class SnapmakerU1 extends utils.Adapter {
 				this.setPrinterConnection(false, true),
 				this.invalidateLiveTelemetry(),
 				this.setStateChangedAsync(printHistoryId, "", true),
+				this.setStateChangedAsync(temperatureCacheId, "", true),
 				this.setStateChangedAsync("printer.light.available", false, true),
 			]);
 		} catch (error) {

@@ -43,6 +43,7 @@ const config_1 = require("./lib/config");
 const media_1 = require("./lib/media");
 const help_1 = require("./lib/help");
 const history_1 = require("./lib/history");
+const temperature_cache_1 = require("./lib/temperature-cache");
 const fans_1 = require("./lib/fans");
 const light_1 = require("./lib/light");
 const offline_1 = require("./lib/offline");
@@ -443,6 +444,10 @@ class SnapmakerU1 extends utils.Adapter {
     historyInFlight = false;
     historyNextRefresh = 0;
     historyGeneration = 0;
+    temperatureCacheInFlight = false;
+    temperatureCacheNextRefresh = 0;
+    temperatureCacheTimer;
+    temperatureCacheActive = false;
     connectionFailed = false;
     commandQueue = Promise.resolve();
     initializedMediaRoles = new Set();
@@ -632,6 +637,19 @@ class SnapmakerU1 extends utils.Adapter {
             native: {},
         });
         await this.setStateAsync(history_1.printHistoryId, "", true);
+        await this.setObjectNotExistsAsync(temperature_cache_1.temperatureCacheId, {
+            type: "state",
+            common: {
+                name: "Moonraker temperature cache",
+                type: "string",
+                role: "json",
+                read: true,
+                write: false,
+                def: "",
+            },
+            native: {},
+        });
+        await this.setStateAsync(temperature_cache_1.temperatureCacheId, "", true);
         await this.initializeControlStates();
         this.telemetryStatesReady = true;
         await this.invalidateLiveTelemetry();
@@ -1183,6 +1201,36 @@ class SnapmakerU1 extends utils.Adapter {
             this.historyInFlight = false;
         }
     }
+    /** Publishes a bounded snapshot of Moonraker's existing in-memory temperature cache. */
+    async updateTemperatureCache() {
+        if (this.stopping || this.temperatureCacheInFlight || Date.now() < this.temperatureCacheNextRefresh) {
+            return;
+        }
+        this.temperatureCacheInFlight = true;
+        this.temperatureCacheNextRefresh = Date.now() + temperature_cache_1.temperatureCacheIntervalMs;
+        const generation = this.historyGeneration;
+        try {
+            const cache = await (0, temperature_cache_1.readTemperatureCache)(this.config.host, this.config.port, this.getRequestTimeoutMs());
+            if (!this.stopping && generation === this.historyGeneration) {
+                await this.setStateChangedAsync(temperature_cache_1.temperatureCacheId, JSON.stringify(cache), true);
+            }
+        }
+        catch (error) {
+            if (!this.stopping && generation === this.historyGeneration) {
+                this.log.debug(`Optional temperature cache unavailable: ${String(error)}`);
+                await this.setStateChangedAsync(temperature_cache_1.temperatureCacheId, "", true).catch(() => undefined);
+            }
+        }
+        finally {
+            this.temperatureCacheInFlight = false;
+            if (this.temperatureCacheActive && !this.stopping && !this.temperatureCacheTimer) {
+                this.temperatureCacheTimer = this.setTimeout(() => {
+                    this.temperatureCacheTimer = undefined;
+                    void this.updateTemperatureCache();
+                }, Math.max(100, this.temperatureCacheNextRefresh - Date.now()));
+            }
+        }
+    }
     /** Marks read-only live values unavailable without changing writable settings or historical data. */
     async invalidateLiveTelemetry() {
         if (!this.telemetryStatesReady || this.telemetryInvalidated) {
@@ -1231,6 +1279,8 @@ class SnapmakerU1 extends utils.Adapter {
             }
             await this.setPrinterConnection(true);
             void this.updatePrintHistory();
+            this.temperatureCacheActive = true;
+            void this.updateTemperatureCache();
             await this.setStateChangedAsync("printer.info.hostname", printerInfo.hostname ?? "", true);
             await this.setStateChangedAsync("printer.info.firmware", printerInfo.softwareVersion ?? "", true);
             await this.setStateChangedAsync("printer.info.status", printerInfo.stateMessage ?? printerInfo.state ?? "unknown", true);
@@ -1262,9 +1312,16 @@ class SnapmakerU1 extends utils.Adapter {
             this.discoveredTelemetryObjectsUpdatedAt = 0;
             await this.setStateChangedAsync("printer.light.available", false, true);
             this.historyNextRefresh = 0;
+            this.temperatureCacheNextRefresh = 0;
+            this.temperatureCacheActive = false;
+            if (this.temperatureCacheTimer) {
+                this.clearTimeout(this.temperatureCacheTimer);
+                this.temperatureCacheTimer = undefined;
+            }
             await this.setPrinterConnection(false);
             await this.invalidateLiveTelemetry();
             await this.setStateChangedAsync(history_1.printHistoryId, "", true);
+            await this.setStateChangedAsync(temperature_cache_1.temperatureCacheId, "", true);
             const message = `Could not reach Moonraker: ${error instanceof Error ? error.message : String(error)}`;
             await this.spoolmanService?.disconnect(message);
             await this.setStateChangedAsync("printer.info.ready", false, true);
@@ -1319,6 +1376,10 @@ class SnapmakerU1 extends utils.Adapter {
     async onUnload(callback) {
         this.stopping = true;
         this.lightGeneration++;
+        if (this.temperatureCacheTimer) {
+            this.clearTimeout(this.temperatureCacheTimer);
+            this.temperatureCacheTimer = undefined;
+        }
         try {
             const spoolmanStopped = this.spoolmanService?.stop();
             if (this.pollTimer) {
@@ -1330,6 +1391,7 @@ class SnapmakerU1 extends utils.Adapter {
                 this.setPrinterConnection(false, true),
                 this.invalidateLiveTelemetry(),
                 this.setStateChangedAsync(history_1.printHistoryId, "", true),
+                this.setStateChangedAsync(temperature_cache_1.temperatureCacheId, "", true),
                 this.setStateChangedAsync("printer.light.available", false, true),
             ]);
         }

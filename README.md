@@ -15,6 +15,10 @@ An ioBroker adapter for monitoring a [Snapmaker U1](https://www.snapmaker.com/) 
 
 ## Current functionality
 
+### Temperature cache
+
+When Moonraker provides `/server/temperature_store`, `printer.history.temperatures` contains a bounded, read-only snapshot for the temperature widgets, refreshed approximately every ten seconds. This reads Moonraker's existing volatile memory; it does not create an archive or enable an ioBroker history adapter. The printer normally retains about 20 minutes, depending on its configuration, and clears the cache on restart. If the endpoint is unavailable the state is empty and the widgets fall back to live data.
+
 ### Cameras and print preview
 
 In the settings, open **Discover and select cameras** to retrieve enabled cameras from Moonraker and save a multiple selection. Save the printer host first and keep the adapter running for discovery. No network scan is performed.
