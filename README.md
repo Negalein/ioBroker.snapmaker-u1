@@ -183,6 +183,6 @@ See [CHANGELOG_OLD.md](CHANGELOG_OLD.md) for older changes.
 
 ## License
 
-Copyright (c) 2026 Negalein <negalein@gmail.com>
+Copyright (c) 2026-2027 Negalein <negalein@gmail.com>
 
 MIT; see [LICENSE](LICENSE).
